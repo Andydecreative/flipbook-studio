@@ -23,21 +23,21 @@
 @media(prefers-reduced-motion:reduce){.engine-control,#reader-overlay .reader-back,#reader-overlay .reader-header-actions button{transition:none}}
 
 
-/* Reader header action buttons: ensure labels stay legible over the dark canvas */
+/* Reader header actions: dark readable labels on the light glass header */
 #reader-overlay .engine-reader-header .reader-header-actions button,
 #reader-overlay .engine-reader-header #embed-btn,
 #reader-overlay .engine-reader-header #fullscreen-btn{
-  color:#e8ebf1 !important;
-  background:rgba(255,255,255,.10) !important;
-  border:1px solid rgba(255,255,255,.16) !important;
-  box-shadow:0 2px 10px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  color:#25272b !important;
+  background:rgba(35,39,44,.055) !important;
+  border:1px solid rgba(35,39,44,.12) !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.06) !important;
   font-size:13px !important;
   font-weight:600 !important;
   opacity:1 !important;
 }
 #reader-overlay .engine-reader-header .reader-header-actions button:hover{
-  color:#fff !important;
-  background:rgba(255,255,255,.18) !important;
+  color:#111 !important;
+  background:rgba(35,39,44,.10) !important;
 }
 #reader-overlay .engine-reader-header #embed-btn{min-width:64px; padding:9px 14px !important;}
 #reader-overlay .engine-reader-header #fullscreen-btn{min-width:40px; font-size:18px !important;}
