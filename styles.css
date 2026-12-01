@@ -146,7 +146,7 @@ footer{border-top:1px solid #eceeeb;background:#f9fafb;display:flex;align-items:
 .reader-controls .view-mode-control:hover{background:rgba(255,255,255,.2)}
 
 /* Natural fingertip page drag */
-.reader-overlay .page-surface{touch-action:pan-y;cursor:grab}
+.reader-overlay .page-surface{touch-action:none;cursor:grab}
 .reader-overlay .page-surface.dragging{transition:none!important;cursor:grabbing;transform:rotateY(var(--drag-angle,0deg))!important;filter:brightness(.98)}
 .reader-overlay .page-surface.dragging .page-curl{opacity:.65}
 
