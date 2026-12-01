@@ -93,3 +93,31 @@ footer{border-top:1px solid #eceeeb;background:#f9fafb;display:flex;align-items:
 @media(prefers-reduced-motion:reduce){
   .control-btn,.reader-back,.reader-header-actions button{transition:none}
 }
+
+/* Immersive reader: solid dark canvas + controls that fade away */
+.reader-overlay{background:#111214!important;color:#f4f4f6!important}
+.reader-header{background:rgba(25,26,29,.9)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:0 12px 40px rgba(0,0,0,.24)!important}
+.reader-back,.reader-header-actions button{color:#e2e3e7!important;background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.07)!important}
+.reader-title{color:#e7e8eb!important}
+.reader-stage{background:#111214}
+.page-stack{transition:transform .35s ease}
+.reader-controls,.reader-header{transition:opacity .35s ease,transform .35s ease}
+.reader-overlay.controls-hidden .reader-controls{opacity:0;transform:translate(-50%,18px);pointer-events:none}
+.reader-overlay.controls-hidden .reader-header{opacity:0;transform:translateY(-12px);pointer-events:none}
+.reader-overlay.controls-hidden{cursor:none}
+.reader-controls{background:rgba(45,47,51,.82)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)!important}
+.control-btn{color:#e4e5e8!important;background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.08)!important}
+.control-btn:hover{background:rgba(255,255,255,.16)!important}
+.zoom-label,.page-counter{color:#d6d8dc!important}
+.controls-separator{background:rgba(255,255,255,.18)!important}
+.reader-message{color:#a9abb2!important}
+/* two-page spread mode */
+.reader-overlay.double-page .book-frame{width:min(82vw,1120px)}
+.reader-overlay.double-page .page-stack{display:flex;transform-style:flat;filter:drop-shadow(0 26px 45px rgba(0,0,0,.4))}
+.reader-overlay.double-page .page-under,.reader-overlay.double-page .page-surface{position:relative;inset:auto;width:50%;height:100%;flex:0 0 50%;border-radius:0;overflow:hidden}
+.reader-overlay.double-page .page-surface{transform:none!important;transition:none!important;transform-origin:center!important}
+.reader-overlay.double-page .page-under{box-shadow:inset 8px 0 18px #0000000a}
+.reader-overlay.double-page .page-curl{display:none}
+.reader-overlay.double-page .page-surface.turning-forward,.reader-overlay.double-page .page-surface.turning-back{transform:none!important}
+.reader-overlay.double-page .page-under canvas,.reader-overlay.double-page .page-surface canvas{max-width:100%;max-height:100%}
+@media(max-width:650px){.reader-overlay.double-page .book-frame{width:96vw;height:64vh}}
