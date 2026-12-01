@@ -1,0 +1,23 @@
+/* Flipbook Engine Reader — restrained Apple-inspired light chrome */
+#reader-overlay.reader-overlay{position:fixed;inset:0;z-index:900;background:linear-gradient(180deg,#f5f5f7 0%,#e8e9ed 100%);color:#202124;display:flex;flex-direction:column;overflow:hidden}
+#reader-overlay.hidden{display:none}
+.engine-reader-header{height:58px;flex:0 0 58px;display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;padding:0 clamp(14px,3vw,32px);border-bottom:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.62);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#reader-overlay .reader-back,#reader-overlay .reader-header-actions button{border:0;background:transparent;color:#555b63;cursor:pointer;font:500 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px;border-radius:99px;transition:background .2s,color .2s}
+#reader-overlay .reader-back:hover,#reader-overlay .reader-header-actions button:hover{background:rgba(0,0,0,.055);color:#17191b}
+#reader-overlay .reader-back{justify-self:start;display:flex;align-items:center;gap:5px}
+.back-chevron{font-size:22px;line-height:16px}
+#reader-overlay .reader-title{font-size:13px;font-weight:600;letter-spacing:-.015em;text-align:center;color:#25272b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reader-overlay .reader-header-actions{justify-self:end;display:flex;gap:6px}
+.engine-reader-stage{position:relative;flex:1;min-height:0;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:16px 18px 84px;background:radial-gradient(ellipse at 50% 46%,rgba(255,255,255,.88),rgba(240,240,243,.45) 56%,transparent 80%)}
+.engine-reader-canvas{width:min(100%,1400px);height:100%;min-height:0;overflow:hidden;border-radius:3px}
+.engine-reader-toolbar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);box-shadow:0 8px 28px rgba(30,34,40,.09),0 1px 3px rgba(30,34,40,.05);z-index:5}
+.engine-control{height:34px;min-width:34px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#4a4e55;cursor:pointer;font:500 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .16s,color .16s}
+.engine-control:hover{background:rgba(0,0,0,.055);color:#15171a}
+.engine-control:disabled{opacity:.35;cursor:default}
+.engine-page-counter{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#636870;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.engine-zoom-label{font:500 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#717780;min-width:38px;text-align:center}
+.engine-toolbar-divider{height:20px;width:1px;background:rgba(0,0,0,.09);margin:0 3px}
+.engine-mode{font-size:11px;min-width:54px}
+#reader-overlay .reader-message{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:11px;color:#92979e}
+@media(max-width:650px){.engine-reader-header{height:54px;flex-basis:54px;padding:0 10px;grid-template-columns:1fr minmax(0,1.3fr) 1fr}#reader-overlay .reader-back{padding:8px 8px;font-size:12px}.engine-reader-stage{padding:6px 4px 78px}.engine-reader-canvas{width:100%;height:100%}.engine-reader-toolbar{bottom:18px;gap:2px;padding:6px 8px;max-width:calc(100vw - 18px)}.engine-control{min-width:30px;height:32px;padding:0 8px}.engine-page-counter{min-width:54px}.engine-zoom-label{min-width:32px}.engine-mode{min-width:45px;font-size:10px}#reader-overlay .reader-title{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.engine-control,#reader-overlay .reader-back,#reader-overlay .reader-header-actions button{transition:none}}
