@@ -1,4 +1,4 @@
-import { openEngineReader, closeEngineReader, readerNext, readerPrev, readerZoomIn, readerZoomOut, readerToggleMode, readerToggleAuto } from './engine/reader-integration.js';
+import { openEngineReader, closeEngineReader, readerNext, readerPrev, readerZoomIn, readerZoomOut, readerToggleMode, readerToggleAuto, readerToggleFullscreen } from './engine/reader-integration.js';
 
 // Update this endpoint if the API's upload route changes.
 const API_BASE = 'https://flipbook-studio-api.studio-andydecreative.workers.dev';
@@ -76,3 +76,13 @@ $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('h
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight'){readerNext();}else if(e.key==='ArrowLeft'){readerPrev();}else if(e.key==='Escape'&&!document.fullscreenElement){closeEngineReader();$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
+
+// Engine reader controls
+$('reader-prev').addEventListener('click',readerPrev);
+$('reader-next').addEventListener('click',readerNext);
+$('zoom-in').addEventListener('click',readerZoomIn);
+$('zoom-out').addEventListener('click',readerZoomOut);
+$('reader-mode').addEventListener('click',readerToggleMode);
+$('auto-play').addEventListener('click',readerToggleAuto);
+$('fullscreen-btn').addEventListener('click',readerToggleFullscreen);
+$('back-to-create').addEventListener('click',()=>{closeEngineReader();$('reader-overlay').classList.add('hidden');document.body.style.overflow='';});
