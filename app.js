@@ -22,7 +22,7 @@ createButton.addEventListener('click',async()=>{if(!selectedFile)return; createB
   const form=new FormData();form.append('file',selectedFile);form.append('title',$('book-title').value.trim()||selectedFile.name.replace(/\.pdf$/i,''));form.append('hostingDuration',hostingDuration);
   try{const response=await fetch(UPLOAD_ENDPOINT,{method:'POST',body:form});const payload=await response.json().catch(()=>({}));if(!response.ok||payload.success===false){console.warn('API upload response',response.status,payload);toast('Flipbook preview ready. Cloud upload needs attention.');}else{uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null;toast('Flipbook ready — your PDF was uploaded.');}}catch(err){console.warn('API upload failed',err);toast('Preview ready. Could not reach cloud upload; try again later.');}
  }catch(err){console.error(err);toast('Could not open this PDF. It may be damaged or protected.');} finally{createButton.innerHTML=original;createButton.disabled=!selectedFile;}});
-async function openReader(file){$('reader-overlay').classList.remove('controls-hidden','double-page');$('view-mode').textContent='▣';pdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; currentPage=1;zoom=1;$('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,'');$('page-slider').max=pdfDocument.numPages;$('page-slider').value=1;updateCounter();$('reader-overlay').classList.remove('hidden');document.body.style.overflow='hidden';await renderPage(1);}
+async function openReader(file){$('reader-overlay').classList.remove('controls-hidden');$('reader-overlay').classList.add('double-page');pdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; currentPage=1;zoom=1;$('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,'');$('page-slider').max=pdfDocument.numPages;$('page-slider').value=1;updateCounter();$('reader-overlay').classList.remove('hidden');document.body.style.overflow='hidden';await renderPage(1);}
 
 function updateCounter(){if(!pdfDocument)return;$('page-counter').textContent=`${currentPage} / ${pdfDocument.numPages}`;$('page-slider').value=currentPage;}
 async function renderCanvasPage(pageNumber,canvas){if(!pdfDocument||pageNumber<1||pageNumber>pdfDocument.numPages){const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);return;}const page=await pdfDocument.getPage(pageNumber);const base=page.getViewport({scale:1});const maxW=Math.max(300,Math.min($('page-surface').clientWidth-20,900));const maxH=Math.max(300,Math.min($('page-surface').clientHeight-20,1000));const fit=Math.min(maxW/base.width,maxH/base.height);const viewport=page.getViewport({scale:fit*zoom});const ctx=canvas.getContext('2d');canvas.width=Math.floor(viewport.width*devicePixelRatio);canvas.height=Math.floor(viewport.height*devicePixelRatio);canvas.style.width=`${viewport.width}px`;canvas.style.height=`${viewport.height}px`;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);await page.render({canvasContext:ctx,viewport}).promise;}
@@ -124,13 +124,3 @@ function revealReaderControls(){
 }
 ['mousemove','pointermove','touchstart','keydown'].forEach(evt=>$('reader-overlay').addEventListener(evt,revealReaderControls,{passive:true}));
 $('reader-overlay').addEventListener('mouseenter',revealReaderControls);
-$('view-mode').addEventListener('click',()=>{
-  const overlay=$('reader-overlay');
-  const isDouble=overlay.classList.toggle('double-page');
-  $('view-mode').innerHTML=isDouble?'<svg class="page-mode-icon double-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.3"></rect><rect x="13.5" y="4" width="7" height="16" rx="1.3"></rect><path d="M10.5 5v14M13.5 5v14"></path></svg>':'<svg class="page-mode-icon single-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="11" height="17" rx="1.8"></rect><path d="M9 7h6M9 10h6M9 13h4"></path></svg>';
-  $('view-mode').title=isDouble?'Switch to single-page view':'Switch to double-page view';
-  $('view-mode').setAttribute('aria-label',$('view-mode').title);
-  if(isDouble){currentPage=Math.max(1,currentPage%2===0?currentPage-1:currentPage);updateCounter();}
-  renderPage(currentPage);
-  revealReaderControls();
-});
