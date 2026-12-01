@@ -149,3 +149,9 @@ footer{border-top:1px solid #eceeeb;background:#f9fafb;display:flex;align-items:
 .reader-overlay .page-surface{touch-action:pan-y;cursor:grab}
 .reader-overlay .page-surface.dragging{transition:none!important;cursor:grabbing;transform:rotateY(var(--drag-angle,0deg))!important;filter:brightness(.98)}
 .reader-overlay .page-surface.dragging .page-curl{opacity:.65}
+
+/* Page layout toggle: icon-only visual switch */
+.reader-controls .view-mode-control{width:38px;min-width:38px;height:34px;padding:0;display:grid;place-items:center;border-radius:11px;color:#e5eaf3;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+.reader-controls .view-mode-control:hover{background:rgba(255,255,255,.2)}
+.page-mode-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block}
+.page-mode-icon.double-icon{width:22px;height:20px}
