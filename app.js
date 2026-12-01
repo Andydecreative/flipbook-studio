@@ -87,7 +87,7 @@ function resetPageDrag(){
   pageSurface.style.removeProperty('--drag-angle');
 }
 pageSurface.addEventListener('pointerdown',e=>{
-  if(turnBusy||$('reader-overlay').classList.contains('double-page'))return;
+  if(turnBusy)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   dragStartX=e.clientX;dragStartY=e.clientY;dragging=false;dragPointerId=e.pointerId;
   pageSurface.setPointerCapture?.(e.pointerId);
@@ -95,6 +95,7 @@ pageSurface.addEventListener('pointerdown',e=>{
 pageSurface.addEventListener('pointermove',e=>{
   if(dragStartX===null||e.pointerId!==dragPointerId||turnBusy)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
+  if($('reader-overlay').classList.contains('double-page')){dragging=Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15;return;}
   if(!dragging&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15){
     dragging=true;pageSurface.classList.add('dragging');
   }
@@ -106,9 +107,9 @@ pageSurface.addEventListener('pointermove',e=>{
 pageSurface.addEventListener('pointerup',e=>{
   if(dragStartX===null||e.pointerId!==dragPointerId)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
-  const wasDrag=dragging;
+  const wasDrag=dragging,wasDouble=$('reader-overlay').classList.contains('double-page');
   resetPageDrag();
-  if(wasDrag&&Math.abs(dx)>Math.max(65,pageSurface.clientWidth*.18)&&Math.abs(dx)>Math.abs(dy)){
+  if((wasDrag||wasDouble)&&Math.abs(dx)>Math.max(65,pageSurface.clientWidth*.18)&&Math.abs(dx)>Math.abs(dy)){
     turn(dx<0?1:-1);
   }
 });
