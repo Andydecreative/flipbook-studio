@@ -76,8 +76,8 @@ function updatePage(){
    const dist=Math.max(0,x-foldX);
    const theta=Math.min(angleMax,dist/curlSpan*angleMax);
    // A true cylindrical bend around the moving crease axis.
-   const curvedX=foldX+radius*Math.sin(theta);
-   const curvedZ=radius*(1-Math.cos(theta));
+   const curvedX=x<foldX?x:foldX+radius*Math.sin(theta);
+   const curvedZ=x<foldX?0:radius*(1-Math.cos(theta));
    const blend=Math.min(1,progress*5);
    const finalX=x*(1-blend)+curvedX*blend;
    const finalZ=curvedZ*blend;
