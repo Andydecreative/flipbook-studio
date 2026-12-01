@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flipbook Studio — Flip Engine Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#111214;--panel:#1b1a1d;--line:#ffffff18;--muted:#a6a3ab;--accent:#d8c5a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 38%,#29272b 0,#171619 44%,#101011 100%);font:14px/1.45 Inter,ui-sans-serif,system-ui;color:#f3f1ee;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 32px;border-bottom:1px solid var(--line)}.brand{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ddd}.brand b{font-weight:600;color:#fff}.tag{color:var(--muted);font-size:12px}
+main{max-width:1100px;margin:auto;padding:36px 24px 52px}.intro{text-align:center;margin:0 auto 30px}.intro .eyebrow{color:var(--accent);font-size:11px;letter-spacing:.22em;text-transform:uppercase}.intro h1{font-size:clamp(28px,5vw,48px);font-weight:500;letter-spacing:-.045em;margin:9px 0 8px}.intro p{color:var(--muted);margin:0}
+.stage{position:relative;max-width:920px;margin:auto;aspect-ratio:1.72/1;border:1px solid #ffffff10;border-radius:22px;overflow:hidden;background:linear-gradient(120deg,#161516,#242225 60%,#151415);box-shadow:0 32px 100px #0006,inset 0 1px #ffffff08}
+canvas{width:100%;height:100%;display:block;touch-action:none}.hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#9c989e;font-size:12px;pointer-events:none;letter-spacing:.02em}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:22px auto 0}.btn{border:1px solid #ffffff20;background:#262427;color:#eee;border-radius:999px;padding:11px 18px;font:inherit;cursor:pointer;transition:.2s}.btn:hover{background:#333136;border-color:#ffffff35}.btn.primary{background:#e6d7c0;color:#191715;border-color:transparent;font-weight:600}.btn:active{transform:scale(.97)}
+.panel{margin:26px auto 0;max-width:920px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:#ffffff05;display:flex;align-items:center;gap:20px;flex-wrap:wrap}.panel label{color:#bcb8bf;font-size:12px;white-space:nowrap}.panel input{flex:1;min-width:130px;accent-color:#d8c5a5}.panel output{min-width:36px;color:#f1e2cc;font-variant-numeric:tabular-nums}.notes{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:18px auto;color:#88848c;font-size:11px}.notes span{display:flex;align-items:center;gap:6px}.dot{width:6px;height:6px;border-radius:50%;background:#c5aa85}
+@media(max-width:600px){header{padding:20px}.tag{display:none}main{padding:26px 14px}.stage{aspect-ratio:1.15/1;border-radius:14px}.panel{gap:12px;padding:15px}.intro p{font-size:12px}.controls .btn{padding:10px 15px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header><div class="brand">FLIPBOOK <b>STUDIO</b></div><div class="tag">EXPERIMENT 01 · PAPER PHYSICS</div></header>
+<main>
+<section class="intro"><div class="eyebrow">Flip Engine Lab</div><h1>Paper, in motion.</h1><p>A standalone paper-curl experiment. Drag the page edge, or use the controls.</p></section>
+<div class="stage" id="stage"><canvas id="view"></canvas><div class="hint" id="hint">Grab the right edge and drag to turn</div></div>
+<div class="controls"><button class="btn" id="prev">← Turn back</button><button class="btn primary" id="next">Turn page →</button><button class="btn" id="reset">Reset</button></div>
+<div class="panel"><label for="curl">Curl intensity</label><input id="curl" type="range" min="0" max="100" value="72"><output id="curlValue">72%</output><label for="speed">Turn speed</label><input id="speed" type="range" min="1" max="100" value="46"><output id="speedValue">46%</output></div>
+<div class="notes"><span><i class="dot"></i>Mesh deformation</span><span><i class="dot"></i>Interactive drag</span><span><i class="dot"></i>Dynamic fold shading</span><span><i class="dot"></i>WebGL</span></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#view'),stage=document.querySelector('#stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.OrthographicCamera(-2.15,2.15,1.25,-1.25,.1,30);camera.position.set(0,0,8);
+scene.add(new THREE.AmbientLight(0xffffff,1.45));
+const key=new THREE.DirectionalLight(0xffecd8,2.2);key.position.set(-2.5,3,5);scene.add(key);
+const fill=new THREE.DirectionalLight(0x8fa5ce,.55);fill.position.set(3,-2,4);scene.add(fill);
+const root=new THREE.Group();scene.add(root);
+function makePageTexture(title,sub,number,reverse=false){
+ const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d');
+ x.fillStyle='#f5f1e9';x.fillRect(0,0,c.width,c.height;
+ x.fillStyle='#b79b76';x.fillRect(84,105,54,3);
+ x.fillStyle='#8f887d';x.font='20px Georgia';x.fillText('FIELD NOTES  /  FLIPBOOK STUDIO',84,80);
+ x.fillStyle='#292724';x.font='52px Georgia';x.fillText(title,84,210);
+ x.fillStyle='#7c756d';x.font='28px Georgia';x.fillText(sub,84,265);
+ x.fillStyle='#c9c1b5';x.fillRect(84,315,732,1);
+ for(let i=0;i<19;i++){x.fillStyle=i%5===0?'#bdb5aa':'#d7d0c5';x.fillRect(84,370+i*34,Math.max(230,690-(i%4)*65),2)}
+ x.fillStyle='#e1dbd0';x.fillRect(84,1040,732,1;x.fillStyle='#a39a8d';x.font='20px Georgia';x.fillText('FLIPBOOK STUDIO',84,1080);x.fillText(String(number).padStart(2,'0'),800,1080);
+ return new THREE.CanvasTexture(c);
+}
+const leftMat=new THREE.MeshBasicMaterial({map:makePageTexture('The art of the','quiet page',1),side:THREE.DoubleSide});
+const rightTex=makePageTexture('A study in','paper movement',2);
+const backTex=makePageTexture('Light follows','the fold',3);
+const left=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.2),leftMat);left.position.x=-.84;root.add(left);
+const rightBase=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.2),new THREE.MeshBasicMaterial({map:rightTex}));rightBase.position.x=.84;root.add(rightBase);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.22),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.16}));shadow.position.set(.85,-.015,-.04);root.add(shadow);
+const cols=72,rows=48,geom=new THREE.BufferGeometry(),positions=[],uv=[],indices=[];
+for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){positions.push(x/cols*1.65, y/rows*2.2-1.1,0);uv.push(x/cols,y/rows)}
+for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let a=y*(cols+1)+x,b=a+1,c=a+cols+1,d=c+1;indices.push(a,c,b,b,c,d)}
+geom.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geom.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geom.setIndex(indices);
+const pageMat=new THREE.MeshStandardMaterial({map:rightTex,side:THREE.DoubleSide,roughness:.78,metalness:0});
+const curlPage=new THREE.Mesh(geom,pageMat);curlPage.position.set(0,-1.1,.08);root.add(curlPage);
+let progress=0,target=0,dragging=false,dragStart=0,dragOrigin=0,completed=false;
+const curlCtl=document.querySelector('#curl'),speedCtl=document.querySelector('#speed');
+function updatePage(){
+ const pos=geom.attributes.position,base=positions;const strength=Number(curlCtl.value)/100;
+ for(let i=0;i<pos.count;i++){let u=uv[i*2],v=uv[i*2+1],x=u*1.65,y=v*2.2-1.1;
+ // curling rolls from the outer edge inward; a soft cylinder-like bend
+ let start=1.65*(1-progress),local=Math.max(0,x-start),span=Math.max(.08,1.65*progress),f=Math.min(1,local/span);
+ let angle=f*progress*Math.PI*strength*1.25, radius=1.65/(Math.max(.35,progress*Math.PI*strength));
+ let bendX=start+Math.sin(angle)*radius, bendZ=(1-Math.cos(angle))*radius;
+ let flatX=x-progress*1.65;
+ let blend=Math.max(0,Math.min(1,(progress-.02)*4));
+ pos.setXYZ(i,x*(1-blend)+((x-start)*Math.cos(progress*Math.PI)+start)*blend,y,bendZ*f*blend);
+ // subtle crease lighting is material-driven via varying depth
+ }
+ pos.needsUpdate=true;geom.computeVertexNormals();
+ // Curl sheet moves left as it turns; finish position offstage and switch texture
+ curlPage.position.x=-progress*1.65;curlPage.rotation.y=progress*Math.PI*.12;
+ pageMat.map=progress>.5?backTex:rightTex;pageMat.needsUpdate=true;
+ shadow.position.x=.82-progress*.35;shadow.material.opacity=.08+Math.sin(progress*Math.PI)*.22;
+ rightBase.visible=progress<.03||progress>.97;
+}
+function setProgress(v){target=Math.max(0,Math.min(1,v));progress=target;updatePage();}
+function animate(){requestAnimationFrame(animate);if(!dragging){let rate=(Number(speedCtl.value)/100)*.095;progress+=(target-progress)*Math.max(rate,.03);if(Math.abs(target-progress)<.001)progress=target;updatePage()}renderer.render(scene,camera)}
+animate();
+function pointerX(e){let r=canvas.getBoundingClientRect();return (e.clientX-r.left)/r.width}
+canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture(e.pointerId);dragStart=pointerX(e);dragOrigin=progress;document.querySelector('#hint').textContent='Release to finish the turn';});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;let delta=dragStart-pointerX(e);target=Math.max(0,Math.min(1,dragOrigin+delta*1.5));progress=target;updatePage()});
+function endDrag(){if(!dragging)return;dragging=false;target=progress>.42?1:0;document.querySelector('#hint').textContent=target?'Page turning…':'Grab the right edge and drag to turn';}
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+document.querySelector('#next').onclick=()=>{target=progress>.5?0:1};document.querySelector('#prev').onclick=()=>{target=progress>.5?0:1};document.querySelector('#reset').onclick=()=>{target=progress=0;updatePage()};
+curlCtl.oninput=()=>{document.querySelector('#curlValue').value=curlCtl.value+'%';updatePage()};speedCtl.oninput=()=>document.querySelector('#speedValue').value=speedCtl.value+'%';
+new ResizeObserver(()=>{renderer.setSize(stage.clientWidth,stage.clientHeight,false)}).observe(stage);
+</script>
+</body></html>
