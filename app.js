@@ -28,8 +28,46 @@ function closeCheckout(){$('checkout-modal').classList.add('hidden');checkoutOpe
 $('pricing-country').addEventListener('change',e=>{pricingRegion=e.target.value;refreshPrices();});
 document.querySelectorAll('input[name="hosting-duration"]').forEach(input=>input.addEventListener('change',()=>{hostingDuration=input.value;document.querySelectorAll('.hosting-option').forEach(option=>option.classList.toggle('selected',option.querySelector('input').checked));}));
 $('checkout-close').addEventListener('click',closeCheckout);$('checkout-modal').addEventListener('click',e=>{if(e.target===$('checkout-modal'))closeCheckout();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&checkoutOpen)closeCheckout();});
-$('checkout-continue').addEventListener('click',async()=>{const email=$('checkout-email').value.trim();if(!email||!$('checkout-email').checkValidity()){$('checkout-email').reportValidity();return;}if(!selectedFile)return;const plan=hostingDuration,paid=plan!=='1-month';if(paid){toast('Checkout UI ready — payment backend is not connected yet.');return;}const button=$('checkout-continue'),original=button.innerHTML;button.disabled=true;button.innerHTML='<span>Creating your flipbook…</span><span>◌</span>';try{await openReader(selectedFile);const form=new FormData();form.append('file',selectedFile);form.append('title',$('book-title').value.trim()||selectedFile.name.replace(/\\.pdf$/i,''));form.append('hostingDuration',plan);form.append('email',email);form.append('pricingRegion',pricingRegion);form.append('currency',regionPrices[pricingRegion].currency);form.append('amount',regionPrices[pricingRegion].prices[plan]);const response=await fetch(UPLOAD_ENDPOINT,{method:'POST',body:form});const payload=await response.json().catch(()=>({}));if(!response.ok||payload.success===false){console.warn('API upload response',response.status,payload);toast('Flipbook preview ready. Cloud upload needs attention.');}else{uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null;toast('Flipbook ready — your PDF was uploaded.');}closeCheckout();}catch(err){console.error(err);toast('Could not create your flipbook.');}finally{button.disabled=false;button.innerHTML=original;}});
-refreshPrices();\nfetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
+$('checkout-continue').addEventListener('click',async()=>{
+  const email=$('checkout-email').value.trim();
+  if(!email||!$('checkout-email').checkValidity()){$('checkout-email').reportValidity();return;}
+  if(!selectedFile)return;
+  const plan=hostingDuration,paid=plan!=='1-month';
+  if(paid){toast('Checkout UI ready — payment backend is not connected yet.');return;}
+  const button=$('checkout-continue'),original=button.innerHTML;
+  button.disabled=true;
+  button.innerHTML='<span>Uploading your PDF…</span><span>◌</span>';
+  try{
+    const form=new FormData();
+    form.append('file',selectedFile);
+    form.append('title',$('book-title').value.trim()||selectedFile.name.replace(/\\.pdf$/i,''));
+    form.append('hostingDuration',plan);
+    form.append('email',email);
+    form.append('pricingRegion',pricingRegion);
+    form.append('currency',regionPrices[pricingRegion].currency);
+    form.append('amount',regionPrices[pricingRegion].prices[plan]);
+    const response=await fetch(UPLOAD_ENDPOINT,{method:'POST',body:form});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||payload.success===false){
+      console.warn('API upload response',response.status,payload);
+      $('checkout-note').textContent=payload.error||'Upload failed. Please try again.';
+      toast(payload.error||'PDF upload failed.');
+      return;
+    }
+    uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null;
+    closeCheckout();
+    toast('PDF uploaded successfully. Opening your flipbook…');
+    try{await openReader(selectedFile);}catch(readerError){console.error('Reader preview error',readerError);toast('PDF uploaded, but preview could not open.');}
+  }catch(err){
+    console.error('Upload request failed',err);
+    $('checkout-note').textContent='Could not reach the upload service. Please try again.';
+    toast('Upload failed. Please try again.');
+  }finally{
+    button.disabled=false;
+    button.innerHTML=original;
+  }
+});
+refreshPrices();refreshPrices();\nfetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
 
 async function openReader(file){$('reader-overlay').classList.remove('controls-hidden');$('reader-overlay').classList.add('double-page','cover-page');pdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;currentPage=1;zoom=1;$('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,'');$('page-slider').max=pdfDocument.numPages;$('page-slider').value=1;updateCounter();$('reader-overlay').classList.remove('hidden');document.body.style.overflow='hidden';await renderPage(1);}
 
