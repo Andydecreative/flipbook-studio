@@ -61,10 +61,11 @@ async function turn(direction){
       void surface.offsetWidth;
       surface.classList.add(direction>0?'turning-forward':'turning-back');
       await new Promise(resolve=>setTimeout(resolve,740));
-      currentPage=target;updateCounter();
-      await renderCanvasPage(target,$('pdf-canvas'));
-      surface.classList.remove('turning-forward','turning-back');
+      /* Prepare the next under-page before swapping the visible surface to the turned page. */
       await renderCanvasPage(target+1,under);
+      await renderCanvasPage(target,$('pdf-canvas'));
+      currentPage=target;updateCounter();
+      surface.classList.remove('turning-forward','turning-back);
     }
   }finally{surface.classList.remove('turning-forward','turning-back');turnBusy=false;}
 }
