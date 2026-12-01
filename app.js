@@ -40,7 +40,7 @@ let turnBusy=false;
 async function turn(direction){
   if(!pdfDocument||turnBusy)return;
   const isCover=$('reader-overlay').classList.contains('cover-page');
-  const target=isCover?(direction>0?2:1):Math.max(2,Math.min(pdfDocument.numPages,currentPage+(direction*2)));
+  const lastSpreadStart=pdfDocument.numPages%2===1?pdfDocument.numPages-1:pdfDocument.numPages;const target=isCover?(direction>0?2:1):Math.max(2,Math.min(lastSpreadStart,currentPage+(direction*2)));
   if(target===currentPage)return;
   turnBusy=true;
   const stack=$('page-stack'),sheet=$('turn-canvas'),ctx=sheet.getContext('2d');
