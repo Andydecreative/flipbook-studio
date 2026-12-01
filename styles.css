@@ -221,3 +221,38 @@ html,body,button,input,select,textarea,
   .upload-actions input{font-size:16px!important}
   .primary-button{font-size:16px!important;padding:16px}
 }
+
+
+/* Reader ambience: dark studio lighting around the book, pages remain clean white */
+.reader-overlay{
+  background:
+    radial-gradient(ellipse 58% 42% at 50% 46%, rgba(105,118,145,.20) 0%, rgba(52,59,75,.10) 38%, transparent 72%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #252a34 0%, #171b23 62%, #101319 100%) !important;
+  color:#f3f5f8 !important;
+}
+.reader-header{
+  background:rgba(18,21,27,.62) !important;
+  border-bottom-color:rgba(255,255,255,.08) !important;
+}
+.reader-back,.reader-header-actions button{
+  color:#e1e5ec !important;
+}
+.reader-back:hover,.reader-header-actions button:hover{
+  background:rgba(255,255,255,.09) !important;
+}
+.reader-title{color:#f1f3f6 !important}
+.reader-stage{
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(130,145,175,.15) 0%, rgba(60,68,82,.05) 42%, transparent 70%);
+}
+.book-frame{
+  filter:drop-shadow(0 32px 52px rgba(0,0,0,.55)) drop-shadow(0 0 45px rgba(160,175,210,.09));
+}
+.page-stack{filter:drop-shadow(0 24px 30px rgba(0,0,0,.22))}
+@media(max-width:650px){
+  .reader-overlay{
+    background:
+      radial-gradient(ellipse 75% 42% at 50% 45%, rgba(105,118,145,.19) 0%, rgba(52,59,75,.08) 42%, transparent 76%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, #252a34 0%, #171b23 65%, #101319 100%) !important;
+  }
+}
