@@ -47,8 +47,8 @@ let turnBusy=false;
 async function turn(direction){
   if(!pdfDocument||turnBusy)return;
   const double=$('reader-overlay').classList.contains('double-page');
-  const step=double?2:1,target=currentPage+(direction*step);
-  if(target<1||target>pdfDocument.numPages)return;
+  const step=double?2:1,target=Math.max(1,Math.min(pdfDocument.numPages,currentPage+(direction*step)));
+  if(target===currentPage)return;
   turnBusy=true;
   const surface=$('page-surface');
   try{
@@ -78,8 +78,8 @@ $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('h
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape'&&!document.fullscreenElement){$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
-/* Physical page interaction: drag anywhere on the page to turn it. */
-let dragStartX=null,dragStartY=null,dragging=false,dragPointerId=null;
+/* Reliable touch/mouse page swipe: capture the gesture on the reader surface. */
+let dragStartX=null,dragStartY=null,dragPointerId=null,dragging=false;
 const pageSurface=$('page-surface');
 function resetPageDrag(){
   dragStartX=null;dragStartY=null;dragging=false;dragPointerId=null;
@@ -87,32 +87,30 @@ function resetPageDrag(){
   pageSurface.style.removeProperty('--drag-angle');
 }
 pageSurface.addEventListener('pointerdown',e=>{
-  if(turnBusy)return;
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  dragStartX=e.clientX;dragStartY=e.clientY;dragging=false;dragPointerId=e.pointerId;
-  pageSurface.setPointerCapture?.(e.pointerId);
+  if(turnBusy||(e.pointerType==='mouse'&&e.button!==0))return;
+  dragStartX=e.clientX;dragStartY=e.clientY;dragPointerId=e.pointerId;dragging=false;
+  try{pageSurface.setPointerCapture(e.pointerId);}catch(_){}
 });
 pageSurface.addEventListener('pointermove',e=>{
   if(dragStartX===null||e.pointerId!==dragPointerId||turnBusy)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
-  if($('reader-overlay').classList.contains('double-page')){dragging=Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15;return;}
-  if(!dragging&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15){
-    dragging=true;pageSurface.classList.add('dragging');
-  }
-  if(dragging){
-    const maxAngle=180,progress=Math.max(-1,Math.min(1,dx/pageSurface.clientWidth));
-    pageSurface.style.setProperty('--drag-angle',`${-progress*maxAngle}deg`);
+  if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*.8)return;
+  dragging=true;
+  if(!$('reader-overlay').classList.contains('double-page')){
+    pageSurface.classList.add('dragging');
+    const progress=Math.max(-1,Math.min(1,dx/Math.max(1,pageSurface.clientWidth)));
+    pageSurface.style.setProperty('--drag-angle',`${progress*180}deg`);
   }
 });
-pageSurface.addEventListener('pointerup',e=>{
+function finishPageDrag(e){
   if(dragStartX===null||e.pointerId!==dragPointerId)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
-  const wasDrag=dragging,wasDouble=$('reader-overlay').classList.contains('double-page');
+  const wasDragging=dragging;
   resetPageDrag();
-  if((wasDrag||wasDouble)&&Math.abs(dx)>Math.max(65,pageSurface.clientWidth*.18)&&Math.abs(dx)>Math.abs(dy)){
-    turn(dx<0?1:-1);
-  }
-});
+  const threshold=Math.max(45,pageSurface.clientWidth*.12);
+  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.8)turn(dx<0?1:-1);
+}
+pageSurface.addEventListener('pointerup',finishPageDrag);
 pageSurface.addEventListener('pointercancel',resetPageDrag);
 pageSurface.addEventListener('lostpointercapture',()=>{if(dragStartX!==null)resetPageDrag();});
 window.addEventListener('resize',()=>{if(pdfDocument&&!$('reader-overlay').classList.contains('hidden'))renderPage(currentPage)});
