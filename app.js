@@ -24,9 +24,48 @@ async function openReader(file){$('reader-overlay').classList.remove('controls-h
 
 function updateCounter(){if(!pdfDocument)return;$('page-counter').textContent=`${currentPage} / ${pdfDocument.numPages}`;$('page-slider').value=currentPage;}
 async function renderCanvasPage(pageNumber,canvas){if(!pdfDocument||pageNumber<1||pageNumber>pdfDocument.numPages){const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);return;}const page=await pdfDocument.getPage(pageNumber);const base=page.getViewport({scale:1});const maxW=Math.max(300,Math.min($('page-surface').clientWidth-20,900));const maxH=Math.max(300,Math.min($('page-surface').clientHeight-20,1000));const fit=Math.min(maxW/base.width,maxH/base.height);const viewport=page.getViewport({scale:fit*zoom});const ctx=canvas.getContext('2d');canvas.width=Math.floor(viewport.width*devicePixelRatio);canvas.height=Math.floor(viewport.height*devicePixelRatio);canvas.style.width=`${viewport.width}px`;canvas.style.height=`${viewport.height}px`;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);await page.render({canvasContext:ctx,viewport}).promise;}
-async function renderPage(pageNumber){if(!pdfDocument)return;const double=$('reader-overlay').classList.contains('double-page');pageNumber=Math.min(pdfDocument.numPages,Math.max(1,pageNumber));if(double&&pageNumber%2===0)pageNumber=Math.max(1,pageNumber-1);currentPage=pageNumber;updateCounter();const token=++renderToken;await renderCanvasPage(pageNumber,$('pdf-canvas'));if(token!==renderToken)return;await renderCanvasPage(pageNumber+(double?1:1),$('under-canvas'));}
+async function renderPage(pageNumber){
+  if(!pdfDocument)return;
+  const double=$('reader-overlay').classList.contains('double-page');
+  pageNumber=Math.min(pdfDocument.numPages,Math.max(1,pageNumber));
+  if(double&&pageNumber%2===0)pageNumber=Math.max(1,pageNumber-1);
+  currentPage=pageNumber;updateCounter();
+  const token=++renderToken;
+  if(double){
+    await renderCanvasPage(pageNumber,$('under-canvas'));
+    if(token!==renderToken)return;
+    await renderCanvasPage(pageNumber+1,$('pdf-canvas'));
+  }else{
+    await renderCanvasPage(pageNumber,$('pdf-canvas'));
+    if(token!==renderToken)return;
+    await renderCanvasPage(pageNumber+1,$('under-canvas'));
+  }
+}
 let turnBusy=false;
-async function turn(direction){if(!pdfDocument||turnBusy)return;const step=$('reader-overlay').classList.contains('double-page')?2:1;const target=currentPage+(direction*step);if(target<1||target>pdfDocument.numPages)return;turnBusy=true;const surface=$('page-surface');const under=$('under-canvas');try{await renderCanvasPage(target+($('reader-overlay').classList.contains('double-page')?1:0),under);surface.classList.remove('turning-forward','turning-back');surface.style.transformOrigin=direction>0?'left center':'right center';void surface.offsetWidth;surface.classList.add(direction>0?'turning-forward':'turning-back');await new Promise(resolve=>setTimeout(resolve,740));currentPage=target;updateCounter();await renderCanvasPage(target,$('pdf-canvas'));surface.classList.remove('turning-forward','turning-back');surface.style.transformOrigin='left center';await renderCanvasPage(target+($('reader-overlay').classList.contains('double-page')?2:1),under);}finally{surface.classList.remove('turning-forward','turning-back');turnBusy=false;}}
+async function turn(direction){
+  if(!pdfDocument||turnBusy)return;
+  const double=$('reader-overlay').classList.contains('double-page');
+  const step=double?2:1,target=currentPage+(direction*step);
+  if(target<1||target>pdfDocument.numPages)return;
+  turnBusy=true;
+  const surface=$('page-surface');
+  try{
+    if(double){await renderPage(target);}
+    else{
+      const under=$('under-canvas');
+      await renderCanvasPage(target,under);
+      surface.classList.remove('turning-forward','turning-back');
+      surface.style.transformOrigin=direction>0?'left center':'right center';
+      void surface.offsetWidth;
+      surface.classList.add(direction>0?'turning-forward':'turning-back');
+      await new Promise(resolve=>setTimeout(resolve,740));
+      currentPage=target;updateCounter();
+      await renderCanvasPage(target,$('pdf-canvas'));
+      surface.classList.remove('turning-forward','turning-back');
+      await renderCanvasPage(target+1,under);
+    }
+  }finally{surface.classList.remove('turning-forward','turning-back');turnBusy=false;}
+}
 $('page-slider').addEventListener('input',e=>renderPage(Number(e.target.value)));$('zoom-in').addEventListener('click',()=>{zoom=Math.min(2.4,zoom+.15);$('zoom-label').textContent=`${Math.round(zoom*100)}%`;renderPage(currentPage)});$('zoom-out').addEventListener('click',()=>{zoom=Math.max(.55,zoom-.15);$('zoom-label').textContent=`${Math.round(zoom*100)}%`;renderPage(currentPage)});
 $('auto-play').addEventListener('click',()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('auto-play').textContent='▶';toast('Auto-flip paused.');}else{autoTimer=setInterval(()=>{if(currentPage>=pdfDocument.numPages){clearInterval(autoTimer);autoTimer=null;$('auto-play').textContent='▶';return;}turn(1)},2200);$('auto-play').textContent='Ⅱ';toast('Auto-flip started.');}});
 $('back-to-create').addEventListener('click',()=>{$('reader-overlay').classList.add('hidden');document.body.style.overflow='';if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('auto-play').textContent='▶';}});
