@@ -98,8 +98,8 @@ $('reader-overlay').addEventListener('mouseenter',revealReaderControls);
 $('view-mode').addEventListener('click',()=>{
   const overlay=$('reader-overlay');
   const isDouble=overlay.classList.toggle('double-page');
-  $('view-mode').textContent=isDouble?'▤':'▣';
-  $('view-mode').title=isDouble?'Switch to single page':'Switch to double page';
+  $('view-mode').textContent=isDouble?'2 PAGE':'1 PAGE';
+  $('view-mode').title=isDouble?'Switch to single-page view':'Switch to double-page view';
   if(isDouble){currentPage=Math.max(1,currentPage%2===0?currentPage-1:currentPage);updateCounter();}
   renderPage(currentPage);
   revealReaderControls();
