@@ -78,7 +78,7 @@ $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('h
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape'&&!document.fullscreenElement){$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
-/* Drag/swipe across the entire book frame to turn pages. */
+/* Global pointer tracking: start on the book, finish anywhere, so repeated turns don't lose capture. */
 let dragStartX=null,dragStartY=null,dragPointerId=null,dragging=false;
 const bookFrame=document.querySelector('.book-frame');
 const pageSurface=$('page-surface');
@@ -90,9 +90,8 @@ function resetPageDrag(){
 bookFrame.addEventListener('pointerdown',e=>{
   if(turnBusy||(e.pointerType==='mouse'&&e.button!==0))return;
   dragStartX=e.clientX;dragStartY=e.clientY;dragPointerId=e.pointerId;dragging=false;
-  try{bookFrame.setPointerCapture(e.pointerId);}catch(_){}
 });
-bookFrame.addEventListener('pointermove',e=>{
+window.addEventListener('pointermove',e=>{
   if(dragStartX===null||e.pointerId!==dragPointerId||turnBusy)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
   if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*.75)return;
@@ -102,18 +101,16 @@ bookFrame.addEventListener('pointermove',e=>{
     const progress=Math.max(-1,Math.min(1,dx/Math.max(1,bookFrame.clientWidth)));
     pageSurface.style.setProperty('--drag-angle',`${progress*180}deg`);
   }
-});
+},{passive:true});
 function finishPageDrag(e){
   if(dragStartX===null||e.pointerId!==dragPointerId)return;
-  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
-  const wasDragging=dragging;
+  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY,wasDragging=dragging;
   resetPageDrag();
-  const threshold=Math.max(35,bookFrame.clientWidth*.08);
-  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.75)turn(dx<0?1:-1);
+  const threshold=Math.max(30,bookFrame.clientWidth*.06);
+  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.65)turn(dx<0?1:-1);
 }
-bookFrame.addEventListener('pointerup',finishPageDrag);
-bookFrame.addEventListener('pointercancel',resetPageDrag);
-bookFrame.addEventListener('lostpointercapture',()=>{if(dragStartX!==null)resetPageDrag();});
+window.addEventListener('pointerup',finishPageDrag);
+window.addEventListener('pointercancel',e=>{if(e.pointerId===dragPointerId)resetPageDrag();});
 /* Idle-hide controls */
 let readerIdleTimer=null;
 function revealReaderControls(){
