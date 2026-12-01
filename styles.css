@@ -305,3 +305,6 @@ html,body,button,input,select,textarea,
   .reader-overlay .turn-canvas.turning-forward,.reader-overlay .turn-canvas.turning-back{animation-duration:.01ms!important}
   .reader-overlay .turn-canvas::after{animation-duration:.01ms!important}
 }
+
+/* Canvas-driven paper curl renderer overrides previous flat rotation */
+.reader-overlay #turn-canvas{position:absolute;top:0;left:0;right:auto;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;backface-visibility:visible;transform:none!important;animation:none!important;box-shadow:none!important;will-change:width,height,left,filter}
