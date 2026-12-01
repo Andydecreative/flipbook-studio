@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flipbook Studio Engine · Test Bench</title>
+<link rel="stylesheet" href="https://unpkg.com/flipbookengine@1.2.7/dist/flipbook-engine.css">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#15171c;--line:#292c34;--text:#f5f5f7;--muted:#a2a5ae;--accent:#b8a6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#252331,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+.wrap{max-width:1440px;margin:auto;padding:28px clamp(14px,4vw,54px)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px;gap:18px}.brand{display:flex;gap:12px;align-items:center;font-size:13px;letter-spacing:.08em;font-weight:700}.mark{width:30px;height:30px;border:1px solid #686274;border-radius:9px;display:grid;place-items:center;color:var(--accent)}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:20px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.05em;margin:0 0 8px}.sub{color:var(--muted);margin:0;max-width:640px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:#1a1c22;color:#eee;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}.btn.primary{background:#f5f3f9;color:#17161a;font-weight:650;border-color:transparent}.btn:disabled{opacity:.4;cursor:default}.status{color:var(--muted);font-size:12px;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.frame{border:1px solid #292b32;border-radius:18px;overflow:hidden;background:#121419;box-shadow:0 28px 90px #0005}#reader{height:min(74vh,820px);min-height:460px;background:#14161b}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line);background:#14161a}.pageLabel{color:var(--muted);padding:0 8px;min-width:92px;text-align:center}.spacer{flex:1}.foot{display:flex;justify-content:space-between;color:#777d86;font-size:12px;margin-top:14px;gap:16px}
+#reader a[href*="flipbookengine"]{display:none!important}
+@media(max-width:760px){.wrap{padding:20px 12px}.hero{flex-direction:column;align-items:flex-start}.frame{border-radius:14px}#reader{height:66vh;min-height:400px}.foot{flex-direction:column;gap:5px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand"><span class="mark">F</span> FLIPBOOK STUDIO</div><span class="pill">Engine test bench · isolated</span></header>
+<section class="hero"><div><h1>Reader engine test.</h1><p class="sub">Test the Flipbook Studio API adapter with a PDF. This environment is isolated from the production reader.</p></div>
+<div class="controls"><input type="file" id="file" accept=".pdf,application/pdf" hidden><button class="btn primary" id="choose">Choose PDF</button><div class="status" id="status">Waiting for PDF</div></div></section>
+<div class="frame"><div id="reader"></div><div class="toolbar"><button class="btn" id="prev" disabled>← Previous</button><span class="pageLabel" id="pages">— / —</span><button class="btn" id="next" disabled>Next →</button><span class="spacer"></span><button class="btn" id="zoomOut" disabled>− Zoom</button><button class="btn" id="zoomIn" disabled>+ Zoom</button><button class="btn" id="mode" disabled>Single / Spread</button><button class="btn" id="fullscreen" disabled>Fullscreen</button></div></div>
+<footer class="foot"><span>Prototype adapter · no live-site changes</span><span>Flipbook Studio Engine API</span></footer></main>
+<script type="importmap">{"imports":{"flipbookengine":"https://unpkg.com/flipbookengine@1.2.7/dist/flipbook-engine.js"}}</script>
+<script type="module">
+import FlipbookStudioEngine from './engine/flipbook-studio-engine.js';
+const $=id=>document.getElementById(id);
+const fileInput=$('file'),status=$('status'),reader=$('reader');
+let book=null,url=null,page=0,total=0,zoom=1,single=false;
+const buttons=['prev','next','zoomOut','zoomIn','mode','fullscreen'];
+function enable(v){buttons.forEach(id=>$(id).disabled=!v)}
+function refresh(){ $('pages').textContent=total?(`${page+1} / ${total}`):'— / —';$('prev').disabled=!book||page<=0;$('next').disabled=!book||page>=total-1;['zoomOut','zoomIn','mode','fullscreen'].forEach(id=>$(id).disabled=!book);}
+function cleanup(){if(book){try{book.destroy()}catch(e){console.warn(e)}book=null}if(url){URL.revokeObjectURL(url);url=null}reader.innerHTML='';page=0;total=0;zoom=1;refresh()}
+$('choose').onclick=()=>fileInput.click();
+fileInput.onchange=async()=>{const file=fileInput.files?.[0];if(!file)return;if(!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file';return}cleanup();url=URL.createObjectURL(file);status.textContent='Loading '+file.name;
+try{book=new FlipbookStudioEngine('#reader',{allowDownload:false,showThumbs:true,showArrows:true,showShare:false,whiteLabel:true,primaryColor:'#b8a6ff',theme:'dark',locale:'en',pdfWorkerSrc:'https://unpkg.com/pdfjs-dist@5.4.530/build/pdf.worker.min.mjs',pdfRenderCacheSize:24,pdfRenderConcurrency:3,pdfPageMode:'auto',flippingTime:850});
+book.on('progress',e=>{if(e?.percent!=null)status.textContent='Rendering · '+Math.round(e.percent)+'%'});book.on('pageChange',e=>{if(e?.currentPage!=null)page=e.currentPage;else page=book.getCurrentPage();total=book.getTotalPages();refresh();status.textContent='Loaded · '+file.name});book.on('error',e=>{status.textContent='Reader error · inspect console';console.error('Engine event error',e)});await book.init(url);page=book.getCurrentPage();total=book.getTotalPages();refresh();status.textContent='Ready · '+file.name}catch(err){status.textContent='Failed · see console';console.error('Flipbook Studio Engine init failed',err);}}
+$('prev').onclick=()=>{if(book&&page>0){book.goToPage(page-1);page--;refresh()}};
+$('next').onclick=()=>{if(book&&page<total-1){book.goToPage(page+1);page++;refresh()}};
+$('zoomIn').onclick=()=>{if(book){zoom=Math.min(5,zoom+.25);book.setZoom(zoom)}};
+$('zoomOut').onclick=()=>{if(book){zoom=Math.max(.5,zoom-.25);book.setZoom(zoom)}};
+$('mode').onclick=()=>{if(book){single=!single;book.setSingleMode(single);$('mode').textContent=single?'Switch to spread':'Switch to single'}};$('fullscreen').onclick=()=>book?.toggleFullscreen();
+window.addEventListener('beforeunload',cleanup);
+</script></body></html>
