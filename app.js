@@ -95,20 +95,22 @@ bookFrame.addEventListener('pointerdown',e=>{
 window.addEventListener('pointermove',e=>{
   if(dragStartX===null||e.pointerId!==dragPointerId||turnBusy)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
-  if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*.75)return;
+  if(Math.abs(dx)<5||Math.abs(dx)<Math.abs(dy)*.55)return;
   dragging=true;
   if(!$('reader-overlay').classList.contains('double-page')){
     pageSurface.classList.add('dragging');
-    const progress=Math.max(-1,Math.min(1,dx/Math.max(1,bookFrame.clientWidth)));
-    pageSurface.style.setProperty('--drag-angle',`${progress*180}deg`);
+    /* A small finger movement should produce a visible, responsive page curl. */
+    const progress=Math.max(-1,Math.min(1,dx/Math.max(1,bookFrame.clientWidth*.42)));
+    pageSurface.style.setProperty('--drag-angle',`${progress*150}deg`);
   }
 },{passive:true});
 function finishPageDrag(e){
   if(dragStartX===null||e.pointerId!==dragPointerId)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY,wasDragging=dragging;
   resetPageDrag();
-  const threshold=Math.max(30,bookFrame.clientWidth*.06);
-  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.65)turn(dx<0?1:-1);
+  /* Lower release threshold so a gentle swipe is enough to turn. */
+  const threshold=Math.max(14,bookFrame.clientWidth*.025);
+  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.55)turn(dx<0?1:-1);
 }
 window.addEventListener('pointerup',finishPageDrag);
 window.addEventListener('pointercancel',e=>{if(e.pointerId===dragPointerId)resetPageDrag();});
