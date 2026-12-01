@@ -78,11 +78,42 @@ $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('h
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape'&&!document.fullscreenElement){$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
-$('page-surface').addEventListener('click',e=>{if(turnBusy)return;const rect=e.currentTarget.getBoundingClientRect();const x=e.clientX-rect.left;if($('reader-overlay').classList.contains('double-page')){if(x>rect.width*.55)turn(1);else if(x<rect.width*.45)turn(-1);}else{if(x>rect.width*.68)turn(1);else if(x<rect.width*.32)turn(-1);}});
-let swipeStartX=null,skipNextClick=false;
-$('page-surface').addEventListener('pointerdown',e=>{swipeStartX=e.clientX;});
-$('page-surface').addEventListener('pointerup',e=>{if(swipeStartX===null)return;const delta=e.clientX-swipeStartX;swipeStartX=null;if(Math.abs(delta)>45){skipNextClick=true;turn(delta<0?1:-1);}});
-$('page-surface').addEventListener('click',e=>{if(skipNextClick){skipNextClick=false;return;}});
+/* Physical page interaction: drag anywhere on the page to turn it. */
+let dragStartX=null,dragStartY=null,dragging=false,dragPointerId=null;
+const pageSurface=$('page-surface');
+function resetPageDrag(){
+  dragStartX=null;dragStartY=null;dragging=false;dragPointerId=null;
+  pageSurface.classList.remove('dragging');
+  pageSurface.style.removeProperty('--drag-angle');
+}
+pageSurface.addEventListener('pointerdown',e=>{
+  if(turnBusy||$('reader-overlay').classList.contains('double-page'))return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  dragStartX=e.clientX;dragStartY=e.clientY;dragging=false;dragPointerId=e.pointerId;
+  pageSurface.setPointerCapture?.(e.pointerId);
+});
+pageSurface.addEventListener('pointermove',e=>{
+  if(dragStartX===null||e.pointerId!==dragPointerId||turnBusy)return;
+  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
+  if(!dragging&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.15){
+    dragging=true;pageSurface.classList.add('dragging');
+  }
+  if(dragging){
+    const maxAngle=180,progress=Math.max(-1,Math.min(1,dx/pageSurface.clientWidth));
+    pageSurface.style.setProperty('--drag-angle',`${-progress*maxAngle}deg`);
+  }
+});
+pageSurface.addEventListener('pointerup',e=>{
+  if(dragStartX===null||e.pointerId!==dragPointerId)return;
+  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
+  const wasDrag=dragging;
+  resetPageDrag();
+  if(wasDrag&&Math.abs(dx)>Math.max(65,pageSurface.clientWidth*.18)&&Math.abs(dx)>Math.abs(dy)){
+    turn(dx<0?1:-1);
+  }
+});
+pageSurface.addEventListener('pointercancel',resetPageDrag);
+pageSurface.addEventListener('lostpointercapture',()=>{if(dragStartX!==null)resetPageDrag();});
 window.addEventListener('resize',()=>{if(pdfDocument&&!$('reader-overlay').classList.contains('hidden'))renderPage(currentPage)});
 
 /* Idle-hide controls */
