@@ -7,7 +7,9 @@ const UPLOAD_ENDPOINT = `${API_BASE}/api/upload`;
 
 const $ = (id) => document.getElementById(id);
 const fileInput = $('file-input'), dropzone = $('dropzone'), createButton = $('create-button');
-let hostingDuration='1-month';\ndocument.querySelectorAll('input[name="hosting-duration"]').forEach(input=>input.addEventListener('change',()=>{hostingDuration=input.value;document.querySelectorAll('.hosting-option').forEach(option=>option.classList.toggle('selected',option.querySelector('input').checked));}));\nlet selectedFile = null, pdfDocument = null, currentPage = 1, zoom = 1, autoTimer = null, renderToken = 0;
+let hostingDuration='1-month';
+document.querySelectorAll('input[name="hosting-duration"]').forEach(input=>input.addEventListener('change',()=>{hostingDuration=input.value;document.querySelectorAll('.hosting-option').forEach(option=>option.classList.toggle('selected',option.querySelector('input').checked));}));
+let selectedFile = null, pdfDocument = null, currentPage = 1, zoom = 1, autoTimer = null, renderToken = 0;
 
 
 function formatBytes(bytes){ if(bytes < 1024) return `${bytes} B`; if(bytes < 1024*1024) return `${(bytes/1024).toFixed(1)} KB`; return `${(bytes/1024/1024).toFixed(2)} MB`; }
