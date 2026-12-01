@@ -173,3 +173,51 @@ body,button,input,select,textarea{font-family:var(--font-ui)}
 .dropzone h2,.hosting-plan strong,.title-label,.checkout-label,.reader-title{font-size:var(--text-sm)}
 .upload-actions input,.checkout-panel input[type=email]{font-size:var(--text-base)}
 .primary-button{font-size:var(--text-sm)}
+
+
+/* Mobile refinement: unify typography, spacing and accent colour */
+:root{
+  --ink:#20242b;
+  --muted:#7b828b;
+  --blue:#5579df;
+  --blue-deep:#4268ce;
+  --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-display:var(--font-ui);
+}
+html,body,button,input,select,textarea,
+.brand,.hero h1,.section-head h2,.step-card h3,.closing-note p,
+.hosting-price,.hosting-plan strong,.title-label,.reader-title,
+.checkout-panel h2,.checkout-panel *{
+  font-family:var(--font-ui)!important;
+}
+.serif-accent,.closing-note em,.art-title,.embed-panel h2 em{
+  font-family:Georgia,"Times New Roman",serif!important;
+}
+.hosting-picker,.hosting-heading,.hosting-options,.regional-pricing,.upload-actions{
+  color:var(--ink);
+}
+.hosting-option{background:#fff;border-color:#e3e7ed}
+.hosting-option.selected{background:#f3f6ff;border-color:#8ba4eb;box-shadow:0 0 0 3px rgba(85,121,223,.09)}
+.hosting-plan strong{font-weight:650;letter-spacing:-.02em}
+.hosting-price{font-weight:650;color:var(--ink)}
+.regional-pricing select,.upload-actions input,.checkout-panel input[type=email]{
+  color:var(--ink);font-family:var(--font-ui)!important;background:#fff
+}
+.primary-button{background:var(--blue);font-family:var(--font-ui)!important}
+.primary-button:hover:not(:disabled){background:var(--blue-deep)}
+@media(max-width:650px){
+  .upload-card{padding:18px 16px;border-radius:20px}
+  .hosting-heading .title-label{font-size:18px;line-height:1.35;font-weight:650;letter-spacing:-.025em}
+  .hosting-caption{font-size:13px}
+  .hosting-options{gap:9px}
+  .hosting-option{padding:15px 13px;border-radius:16px;gap:12px}
+  .hosting-plan strong{font-size:16px;line-height:1.25}
+  .hosting-plan small{font-size:12px;line-height:1.35}
+  .hosting-price{font-size:16px}
+  .hosting-footnote{font-size:12px;line-height:1.55}
+  .regional-pricing{display:grid;grid-template-columns:1fr;gap:7px;font-size:13px}
+  .regional-pricing select{width:100%;max-width:none;font-size:14px;padding:12px}
+  .title-label{font-size:13px}
+  .upload-actions input{font-size:16px!important}
+  .primary-button{font-size:16px!important;padding:16px}
+}
