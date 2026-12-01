@@ -17,7 +17,7 @@
 <div class="controls"><input type="file" id="file" accept=".pdf,application/pdf" hidden><button class="btn primary" id="choose">Choose PDF</button><div class="status" id="status">Waiting for PDF</div></div></section>
 <div class="frame"><div id="reader"></div><div class="toolbar"><button class="btn" id="prev" disabled>← Previous</button><span class="pageLabel" id="pages">— / —</span><button class="btn" id="next" disabled>Next →</button><span class="spacer"></span><button class="btn" id="zoomOut" disabled>− Zoom</button><button class="btn" id="zoomIn" disabled>+ Zoom</button><button class="btn" id="mode" disabled>Single / Spread</button><button class="btn" id="fullscreen" disabled>Fullscreen</button></div></div>
 <footer class="foot"><span>Prototype adapter · no live-site changes</span><span>Flipbook Studio Engine API</span></footer></main>
-<script type="importmap">{"imports":{"flipbookengine":"https://unpkg.com/flipbookengine@1.2.7/dist/flipbook-engine.js"}}</script>
+<script type="importmap">{"imports":{"flipbookengine":"https://unpkg.com/flipbookengine@1.2.7/dist/flipbook-engine.js","pdfjs-dist":"https://unpkg.com/pdfjs-dist@5.4.530/build/pdf.min.mjs"}}</script>
 <script type="module">
 import FlipbookStudioEngine from './engine/flipbook-studio-engine.js';
 const $=id=>document.getElementById(id);
