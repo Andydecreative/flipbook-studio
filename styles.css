@@ -140,3 +140,7 @@ footer{border-top:1px solid #eceeeb;background:#f9fafb;display:flex;align-items:
 .hosting-price{font:600 15px Manrope;color:#252a31}
 .hosting-footnote{font-size:10px;line-height:1.5;color:#979ca3;margin:10px 1px 0}
 @media(max-width:650px){.hosting-picker{margin-top:18px}.hosting-option{padding:11px 12px}}
+
+/* Make the page mode control explicit and easy to find */
+.reader-controls .view-mode-control{width:auto;min-width:58px;padding:0 9px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:.04em;white-space:nowrap;color:#dfe5f2;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
+.reader-controls .view-mode-control:hover{background:rgba(255,255,255,.2)}
