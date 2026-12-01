@@ -67,7 +67,8 @@ $('checkout-continue').addEventListener('click',async()=>{
     button.innerHTML=original;
   }
 });
-refreshPrices();\nfetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
+refreshPrices();
+fetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
 
 async function openReader(file){$('reader-overlay').classList.remove('controls-hidden');$('reader-overlay').classList.add('double-page','cover-page');pdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;currentPage=1;zoom=1;$('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,'');$('page-slider').max=pdfDocument.numPages;$('page-slider').value=1;updateCounter();$('reader-overlay').classList.remove('hidden');document.body.style.overflow='hidden';await renderPage(1);}
 
