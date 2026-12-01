@@ -130,8 +130,9 @@ $('reader-overlay').addEventListener('mouseenter',revealReaderControls);
 $('view-mode').addEventListener('click',()=>{
   const overlay=$('reader-overlay');
   const isDouble=overlay.classList.toggle('double-page');
-  $('view-mode').textContent=isDouble?'2 PAGE':'1 PAGE';
+  $('view-mode').innerHTML=isDouble?'<svg class="page-mode-icon double-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="1.3"></rect><rect x="13.5" y="4" width="7" height="16" rx="1.3"></rect><path d="M10.5 5v14M13.5 5v14"></path></svg>':'<svg class="page-mode-icon single-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="11" height="17" rx="1.8"></rect><path d="M9 7h6M9 10h6M9 13h4"></path></svg>';
   $('view-mode').title=isDouble?'Switch to single-page view':'Switch to double-page view';
+  $('view-mode').setAttribute('aria-label',$('view-mode').title);
   if(isDouble){currentPage=Math.max(1,currentPage%2===0?currentPage-1:currentPage);updateCounter();}
   renderPage(currentPage);
   revealReaderControls();
