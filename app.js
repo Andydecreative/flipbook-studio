@@ -65,7 +65,7 @@ async function turn(direction){
       await renderCanvasPage(target+1,under);
       await renderCanvasPage(target,$('pdf-canvas'));
       currentPage=target;updateCounter();
-      surface.classList.remove('turning-forward','turning-back);
+      surface.classList.remove('turning-forward','turning-back');
     }
   }finally{surface.classList.remove('turning-forward','turning-back');turnBusy=false;}
 }
