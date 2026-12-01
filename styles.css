@@ -121,3 +121,22 @@ footer{border-top:1px solid #eceeeb;background:#f9fafb;display:flex;align-items:
 .reader-overlay.double-page .page-surface.turning-forward,.reader-overlay.double-page .page-surface.turning-back{transform:none!important}
 .reader-overlay.double-page .page-under canvas,.reader-overlay.double-page .page-surface canvas{max-width:100%;max-height:100%}
 @media(max-width:650px){.reader-overlay.double-page .book-frame{width:96vw;height:64vh}}
+
+/* Hosting-duration choice cards */
+.hosting-picker{margin-top:22px;padding-top:18px;border-top:1px solid #e8e9eb}
+.hosting-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.hosting-caption{font-size:10px;color:#92979d}
+.hosting-options{display:grid;gap:8px}
+.hosting-option{position:relative;display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid #e3e6eb;border-radius:13px;background:rgba(255,255,255,.55);cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+.hosting-option:hover{border-color:#b9c8ef;transform:translateY(-1px)}
+.hosting-option.selected{border-color:#8ea7e8;background:#f4f7ff;box-shadow:0 0 0 3px rgba(69,110,219,.07)}
+.hosting-option input{position:absolute;opacity:0;pointer-events:none}
+.hosting-check{width:16px;height:16px;border-radius:50%;border:1px solid #c5cbd4;display:grid;place-items:center;flex:0 0 16px}
+.hosting-option.selected .hosting-check{border-color:#5478d9}
+.hosting-option.selected .hosting-check:after{content:"";width:8px;height:8px;border-radius:50%;background:#5478d9}
+.hosting-plan{display:flex;flex-direction:column;gap:3px;flex:1}
+.hosting-plan strong{font-size:12px;font-weight:600;color:#454a51}
+.hosting-plan small{font-size:10px;color:#8b9097}
+.hosting-price{font:600 15px Manrope;color:#252a31}
+.hosting-footnote{font-size:10px;line-height:1.5;color:#979ca3;margin:10px 1px 0}
+@media(max-width:650px){.hosting-picker{margin-top:18px}.hosting-option{padding:11px 12px}}
