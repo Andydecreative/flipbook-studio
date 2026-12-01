@@ -78,27 +78,28 @@ $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('h
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape'&&!document.fullscreenElement){$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
-/* Reliable touch/mouse page swipe: capture the gesture on the reader surface. */
+/* Drag/swipe across the entire book frame to turn pages. */
 let dragStartX=null,dragStartY=null,dragPointerId=null,dragging=false;
+const bookFrame=document.querySelector('.book-frame');
 const pageSurface=$('page-surface');
 function resetPageDrag(){
   dragStartX=null;dragStartY=null;dragging=false;dragPointerId=null;
   pageSurface.classList.remove('dragging');
   pageSurface.style.removeProperty('--drag-angle');
 }
-pageSurface.addEventListener('pointerdown',e=>{
+bookFrame.addEventListener('pointerdown',e=>{
   if(turnBusy||(e.pointerType==='mouse'&&e.button!==0))return;
   dragStartX=e.clientX;dragStartY=e.clientY;dragPointerId=e.pointerId;dragging=false;
-  try{pageSurface.setPointerCapture(e.pointerId);}catch(_){}
+  try{bookFrame.setPointerCapture(e.pointerId);}catch(_){}
 });
-pageSurface.addEventListener('pointermove',e=>{
+bookFrame.addEventListener('pointermove',e=>{
   if(dragStartX===null||e.pointerId!==dragPointerId||turnBusy)return;
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
-  if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*.8)return;
+  if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*.75)return;
   dragging=true;
   if(!$('reader-overlay').classList.contains('double-page')){
     pageSurface.classList.add('dragging');
-    const progress=Math.max(-1,Math.min(1,dx/Math.max(1,pageSurface.clientWidth)));
+    const progress=Math.max(-1,Math.min(1,dx/Math.max(1,bookFrame.clientWidth)));
     pageSurface.style.setProperty('--drag-angle',`${progress*180}deg`);
   }
 });
@@ -107,14 +108,12 @@ function finishPageDrag(e){
   const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
   const wasDragging=dragging;
   resetPageDrag();
-  const threshold=Math.max(45,pageSurface.clientWidth*.12);
-  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.8)turn(dx<0?1:-1);
+  const threshold=Math.max(35,bookFrame.clientWidth*.08);
+  if(wasDragging&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*.75)turn(dx<0?1:-1);
 }
-pageSurface.addEventListener('pointerup',finishPageDrag);
-pageSurface.addEventListener('pointercancel',resetPageDrag);
-pageSurface.addEventListener('lostpointercapture',()=>{if(dragStartX!==null)resetPageDrag();});
-window.addEventListener('resize',()=>{if(pdfDocument&&!$('reader-overlay').classList.contains('hidden'))renderPage(currentPage)});
-
+bookFrame.addEventListener('pointerup',finishPageDrag);
+bookFrame.addEventListener('pointercancel',resetPageDrag);
+bookFrame.addEventListener('lostpointercapture',()=>{if(dragStartX!==null)resetPageDrag();});
 /* Idle-hide controls */
 let readerIdleTimer=null;
 function revealReaderControls(){
