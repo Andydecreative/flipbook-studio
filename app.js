@@ -38,7 +38,8 @@ $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape'&&!document.fullscreenElement){$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
 $('page-surface').addEventListener('click',e=>{if(turnBusy)return;const rect=e.currentTarget.getBoundingClientRect();const x=e.clientX-rect.left;if(x>rect.width*.68)turn(1);else if(x<rect.width*.32)turn(-1);});
-let swipeStartX=null;
+let swipeStartX=null,skipNextClick=false;
 $('page-surface').addEventListener('pointerdown',e=>{swipeStartX=e.clientX;});
-$('page-surface').addEventListener('pointerup',e=>{if(swipeStartX===null)return;const delta=e.clientX-swipeStartX;swipeStartX=null;if(Math.abs(delta)>45)turn(delta<0?1:-1);});
+$('page-surface').addEventListener('pointerup',e=>{if(swipeStartX===null)return;const delta=e.clientX-swipeStartX;swipeStartX=null;if(Math.abs(delta)>45){skipNextClick=true;turn(delta<0?1:-1);}});
+$('page-surface').addEventListener('click',e=>{if(skipNextClick){skipNextClick=false;return;}});
 window.addEventListener('resize',()=>{if(pdfDocument&&!$('reader-overlay').classList.contains('hidden'))renderPage(currentPage)});
