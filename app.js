@@ -75,14 +75,4 @@ $('embed-btn').addEventListener('click',()=>{if(!uploadedSlug){toast('Upload is 
 $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('hidden'));
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
-window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='Escape'&&!document.fullscreenElement){closeEngineReader();$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
-/* Idle-hide controls */
-let readerIdleTimer=null;
-function revealReaderControls(){
-  const overlay=$('reader-overlay');
-  overlay.classList.remove('controls-hidden');
-  clearTimeout(readerIdleTimer);
-  readerIdleTimer=setTimeout(()=>{if(!overlay.classList.contains('hidden'))overlay.classList.add('controls-hidden');},2600);
-}
-['mousemove','pointermove','touchstart','keydown'].forEach(evt=>$('reader-overlay').addEventListener(evt,revealReaderControls,{passive:true}));
-$('reader-overlay').addEventListener('mouseenter',revealReaderControls);
+window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight'){readerNext();}else if(e.key==='ArrowLeft'){readerPrev();}else if(e.key==='Escape'&&!document.fullscreenElement){closeEngineReader();$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
