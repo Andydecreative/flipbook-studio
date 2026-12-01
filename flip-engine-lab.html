@@ -40,14 +40,14 @@ const fill=new THREE.DirectionalLight(0x8fa5ce,.55);fill.position.set(3,-2,4);sc
 const root=new THREE.Group();scene.add(root);
 function makePageTexture(title,sub,number,reverse=false){
  const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d');
- x.fillStyle='#f5f1e9';x.fillRect(0,0,c.width,c.height;
+ x.fillStyle='#f5f1e9';x.fillRect(0,0,c.width,c.height);
  x.fillStyle='#b79b76';x.fillRect(84,105,54,3);
  x.fillStyle='#8f887d';x.font='20px Georgia';x.fillText('FIELD NOTES  /  FLIPBOOK STUDIO',84,80);
  x.fillStyle='#292724';x.font='52px Georgia';x.fillText(title,84,210);
  x.fillStyle='#7c756d';x.font='28px Georgia';x.fillText(sub,84,265);
  x.fillStyle='#c9c1b5';x.fillRect(84,315,732,1);
  for(let i=0;i<19;i++){x.fillStyle=i%5===0?'#bdb5aa':'#d7d0c5';x.fillRect(84,370+i*34,Math.max(230,690-(i%4)*65),2)}
- x.fillStyle='#e1dbd0';x.fillRect(84,1040,732,1;x.fillStyle='#a39a8d';x.font='20px Georgia';x.fillText('FLIPBOOK STUDIO',84,1080);x.fillText(String(number).padStart(2,'0'),800,1080);
+ x.fillStyle='#e1dbd0';x.fillRect(84,1040,732,1);x.fillStyle='#a39a8d';x.font='20px Georgia';x.fillText('FLIPBOOK STUDIO',84,1080);x.fillText(String(number).padStart(2,'0'),800,1080);
  return new THREE.CanvasTexture(c);
 }
 const leftMat=new THREE.MeshBasicMaterial({map:makePageTexture('The art of the','quiet page',1),side:THREE.DoubleSide});
