@@ -50,7 +50,7 @@ input.addEventListener('change',async()=>{
  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please choose a PDF file';return}
  destroy();activeUrl=URL.createObjectURL(file);status.textContent='Loading · '+file.name;
  try{
-  engine=new FlipbookEngine('#viewer',{allowDownload:false,showThumbs:true,primaryColor:'#b8a6ff',theme:'dark',locale:'en',pdfWorkerSrc:'https://unpkg.com/pdfjs-dist@5.4.530/build/pdf.worker.min.mjs',pdfRenderCacheSize:24,pdfPageMode:'auto'});
+  engine=new FlipbookEngine('#viewer',{allowDownload:false,showThumbs:true,whiteLabel:true,primaryColor:'#b8a6ff',theme:'dark',locale:'en',pdfWorkerSrc:'https://unpkg.com/pdfjs-dist@5.4.530/build/pdf.worker.min.mjs',pdfRenderCacheSize:24,pdfPageMode:'auto'});
   engine.on('progress',e=>{if(e?.percent!=null)status.textContent='Rendering · '+Math.round(e.percent)+'%';});
   engine.on('pageChange',e=>{if(e)status.textContent='Ready · '+file.name;});
   engine.on('error',e=>{status.textContent='Reader error · see console';console.error('FlipbookEngine error',e)});
