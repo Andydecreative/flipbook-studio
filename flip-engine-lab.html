@@ -65,22 +65,28 @@ const curlPage=new THREE.Mesh(geom,pageMat);curlPage.position.set(0,-1.1,.08);ro
 let progress=0,target=0,dragging=false,dragStart=0,dragOrigin=0,completed=false;
 const curlCtl=document.querySelector('#curl'),speedCtl=document.querySelector('#speed');
 function updatePage(){
- const pos=geom.attributes.position,base=positions;const strength=Number(curlCtl.value)/100;
- for(let i=0;i<pos.count;i++){let u=uv[i*2],v=uv[i*2+1],x=u*1.65,y=v*2.2-1.1;
- // curling rolls from the outer edge inward; a soft cylinder-like bend
- let start=1.65*(1-progress),local=Math.max(0,x-start),span=Math.max(.08,1.65*progress),f=Math.min(1,local/span);
- let angle=f*progress*Math.PI*strength*1.25, radius=1.65/(Math.max(.35,progress*Math.PI*strength));
- let bendX=start+Math.sin(angle)*radius, bendZ=(1-Math.cos(angle))*radius;
- let flatX=x-progress*1.65;
- let blend=Math.max(0,Math.min(1,(progress-.02)*4));
- pos.setXYZ(i,x*(1-blend)+((x-start)*Math.cos(progress*Math.PI)+start)*blend,y,bendZ*f*blend);
- // subtle crease lighting is material-driven via varying depth
+ const pos=geom.attributes.position;
+ const strength=Number(curlCtl.value)/100;
+ const W=1.65,angleMax=progress*Math.PI*strength,foldX=W*(1-progress);
+ const curlSpan=Math.max(.001,W-foldX);
+ const angleSafe=Math.max(.0001,angleMax);
+ const radius=curlSpan/angleSafe;
+ for(let i=0;i<pos.count;i++){
+   const u=uv[i*2],v=uv[i*2+1],x=u*W,y=v*2.2-1.1;
+   const dist=Math.max(0,x-foldX);
+   const theta=Math.min(angleMax,dist/curlSpan*angleMax);
+   // A true cylindrical bend around the moving crease axis.
+   const curvedX=foldX+radius*Math.sin(theta);
+   const curvedZ=radius*(1-Math.cos(theta));
+   const blend=Math.min(1,progress*5);
+   const finalX=x*(1-blend)+curvedX*blend;
+   const finalZ=curvedZ*blend;
+   pos.setXYZ(i,finalX,y,finalZ);
  }
  pos.needsUpdate=true;geom.computeVertexNormals();
- // Curl sheet moves left as it turns; finish position offstage and switch texture
- curlPage.position.x=-progress*1.65;curlPage.rotation.y=progress*Math.PI*.12;
- pageMat.map=progress>.5?backTex:rightTex;pageMat.needsUpdate=true;
- shadow.position.x=.82-progress*.35;shadow.material.opacity=.08+Math.sin(progress*Math.PI)*.22;
+ curlPage.position.x=0;curlPage.rotation.y=0;
+ pageMat.map=rightTex;pageMat.needsUpdate=true;
+ shadow.position.x=.82-progress*.35;shadow.material.opacity=.06+Math.sin(progress*Math.PI)*.18;
  rightBase.visible=progress<.03||progress>.97;
 }
 function setProgress(v){target=Math.max(0,Math.min(1,v));progress=target;updatePage();}
