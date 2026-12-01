@@ -7,7 +7,7 @@ const UPLOAD_ENDPOINT = `${API_BASE}/api/upload`;
 
 const $ = (id) => document.getElementById(id);
 const fileInput = $('file-input'), dropzone = $('dropzone'), createButton = $('create-button');
-let selectedFile = null, pdfDocument = null, currentPage = 1, zoom = 1, autoTimer = null, renderToken = 0;
+let hostingDuration='1-month';\ndocument.querySelectorAll('input[name="hosting-duration"]').forEach(input=>input.addEventListener('change',()=>{hostingDuration=input.value;document.querySelectorAll('.hosting-option').forEach(option=>option.classList.toggle('selected',option.querySelector('input').checked));}));\nlet selectedFile = null, pdfDocument = null, currentPage = 1, zoom = 1, autoTimer = null, renderToken = 0;
 
 
 function formatBytes(bytes){ if(bytes < 1024) return `${bytes} B`; if(bytes < 1024*1024) return `${(bytes/1024).toFixed(1)} KB`; return `${(bytes/1024/1024).toFixed(2)} MB`; }
@@ -17,7 +17,7 @@ dropzone.addEventListener('click',()=>fileInput.click()); dropzone.addEventListe
 ['dragenter','dragover'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.add('dragover')})); ['dragleave','drop'].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.remove('dragover')})); dropzone.addEventListener('drop',e=>chooseFile(e.dataTransfer.files[0]));
 $('remove-file').addEventListener('click',()=>{selectedFile=null;fileInput.value='';$('selected-file').classList.add('hidden');dropzone.classList.remove('hidden');createButton.disabled=true;$('book-title').value='';});
 createButton.addEventListener('click',async()=>{if(!selectedFile)return; createButton.disabled=true; const original=createButton.innerHTML; createButton.innerHTML='<span>Preparing your flipbook…</span><span class="button-arrow">◌</span>'; try{ await openReader(selectedFile); // Local preview is ready first; upload is a separate background attempt.
-  const form=new FormData();form.append('file',selectedFile);form.append('title',$('book-title').value.trim()||selectedFile.name.replace(/\.pdf$/i,''));
+  const form=new FormData();form.append('file',selectedFile);form.append('title',$('book-title').value.trim()||selectedFile.name.replace(/\.pdf$/i,''));form.append('hostingDuration',hostingDuration);
   try{const response=await fetch(UPLOAD_ENDPOINT,{method:'POST',body:form});const payload=await response.json().catch(()=>({}));if(!response.ok||payload.success===false){console.warn('API upload response',response.status,payload);toast('Flipbook preview ready. Cloud upload needs attention.');}else{uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null;toast('Flipbook ready — your PDF was uploaded.');}}catch(err){console.warn('API upload failed',err);toast('Preview ready. Could not reach cloud upload; try again later.');}
  }catch(err){console.error(err);toast('Could not open this PDF. It may be damaged or protected.');} finally{createButton.innerHTML=original;createButton.disabled=!selectedFile;}});
 async function openReader(file){$('reader-overlay').classList.remove('controls-hidden','double-page');$('view-mode').textContent='▣';pdfDocument=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; currentPage=1;zoom=1;$('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,'');$('page-slider').max=pdfDocument.numPages;$('page-slider').value=1;updateCounter();$('reader-overlay').classList.remove('hidden');document.body.style.overflow='hidden';await renderPage(1);}
