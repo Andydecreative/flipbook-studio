@@ -85,31 +85,79 @@ async function renderPage(pageNumber){
   else{await renderCanvasPage(pageNumber,$('under-canvas'));if(token!==renderToken)return;await renderCanvasPage(pageNumber+1,$('pdf-canvas'));}
 }
 let turnBusy=false;
+function animatePaperCurl(sheet,sourceCanvas,direction,isCover,bookWidth,bookHeight){
+  return new Promise(resolve=>{
+    const ctx=sheet.getContext('2d'),dpr=window.devicePixelRatio||1;
+    const pageW=isCover?bookWidth:bookWidth/2,pageH=bookHeight;
+    const duration=1040,startTime=performance.now();
+    const strips=96;
+    sheet.width=Math.round(pageW*dpr);sheet.height=Math.round(pageH*dpr);
+    sheet.style.width=pageW+'px';sheet.style.height=pageH+'px';
+    sheet.style.left=isCover?'0':(direction>0?pageW+'px':'0');
+    sheet.style.right='auto';sheet.style.top='0';
+    sheet.style.transform='none';sheet.style.opacity='1';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const draw=(now)=>{
+      const raw=Math.min(1,(now-startTime)/duration);
+      const eased=1-Math.pow(1-raw,3.2);
+      const angle=eased*Math.PI;
+      ctx.clearRect(0,0,pageW,pageH);
+      const fold= Math.sin(angle);
+      // A series of narrow paper strips bends around a moving fold.
+      for(let i=0;i<strips;i++){
+        const sx=i*sourceCanvas.width/strips,sw=sourceCanvas.width/strips+1;
+        const t=(i+.5)/strips;
+        const wave=Math.sin(t*Math.PI);
+        const shrink=Math.max(.035,Math.abs(Math.cos(angle)));
+        const stripW=pageW/strips*shrink;
+        const anchor=direction>0?pageW:0;
+        const x=direction>0?anchor-t*pageW*shrink:anchor+t*pageW*shrink-stripW;
+        const bow=Math.sin(t*Math.PI*2)*fold*pageH*.035;
+        const y=bow;
+        ctx.save();
+        ctx.globalAlpha=1;
+        ctx.drawImage(sourceCanvas,sx,0,sw,sourceCanvas.height,x,y,stripW,pageH);
+        // Moving fold shadow/highlight is painted into the animation canvas itself.
+        const edgeX=direction>0?x:x+stripW;
+        const gradient=ctx.createLinearGradient(edgeX-22,0,edgeX+22,0);
+        gradient.addColorStop(0,'rgba(0,0,0,0)');
+        gradient.addColorStop(.42, 'rgba(0,0,0,'+(fold*.10)+')');
+        gradient.addColorStop(.5,'rgba(255,255,255,'+(fold*.26)+')');
+        gradient.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=gradient;ctx.fillRect(x-22,y,stripW+44,pageH);
+        ctx.restore();
+      }
+      // Ambient page shadow breathes as the sheet lifts and crosses the fold.
+      sheet.style.filter='drop-shadow('+ (direction>0?'-':'') + Math.round(fold*14)+'px '+Math.round(fold*8)+'px '+Math.round(fold*24)+'px rgba(0,0,0,'+(fold*.34)+'))';
+      if(raw<1)requestAnimationFrame(draw);else resolve();
+    };
+    requestAnimationFrame(draw);
+  });
+}
 async function turn(direction){
   if(!pdfDocument||turnBusy)return;
   const isCover=$('reader-overlay').classList.contains('cover-page');
-  const lastSpreadStart=pdfDocument.numPages%2===1?pdfDocument.numPages-1:pdfDocument.numPages;const target=isCover?(direction>0?2:1):Math.max(2,Math.min(lastSpreadStart,currentPage+(direction*2)));
+  const lastSpreadStart=pdfDocument.numPages%2===1?pdfDocument.numPages-1:pdfDocument.numPages;
+  const target=isCover?(direction>0?2:1):Math.max(2,Math.min(lastSpreadStart,currentPage+(direction*2)));
   if(target===currentPage)return;
   turnBusy=true;
-  const stack=$('page-stack'),sheet=$('turn-canvas'),ctx=sheet.getContext('2d');
+  const stack=$('page-stack'),sheet=$('turn-canvas');
   try{
-    const source=isCover?$('cover-canvas'):null,left=isCover?null:$('under-canvas'),right=isCover?null:$('pdf-canvas');
-    const width=stack.clientWidth,height=stack.clientHeight,dpr=window.devicePixelRatio||1;
-    sheet.width=Math.floor(width*dpr);sheet.height=Math.floor(height*dpr);sheet.style.width=width+'px';sheet.style.height=height+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-    if(source)ctx.drawImage(source,0,0,width,height);else{ctx.drawImage(left,0,0,width/2,height);ctx.drawImage(right,width/2,0,width/2,height);}
-    sheet.classList.remove('turning-forward','turning-back');void sheet.offsetWidth;
+    const source=isCover?$('cover-canvas'):(direction>0?$('pdf-canvas'):$('under-canvas'));
+    const width=stack.clientWidth,height=stack.clientHeight;
+    // Prepare the destination spread behind the moving sheet first.
     if(target===1){await renderCanvasPage(1,$('cover-canvas'));await renderCanvasPage(2,$('under-canvas'));await renderCanvasPage(3,$('pdf-canvas'));}
     else{await renderCanvasPage(target,$('under-canvas'));await renderCanvasPage(target+1,$('pdf-canvas'));}
     $('reader-overlay').classList.toggle('cover-page',target===1);
-    sheet.style.transformOrigin=direction>0?'left center':'right center';
-    sheet.classList.add(direction>0?'turning-forward':'turning-back');
-    await new Promise(resolve=>setTimeout(resolve,940));
-    sheet.classList.remove('turning-forward','turning-back');sheet.style.transform='';
+    await animatePaperCurl(sheet,source,direction,isCover,width,height);
+    sheet.style.opacity='0';sheet.style.filter='none';
+    sheet.style.left='0';sheet.style.right='0';sheet.style.width='100%';sheet.style.height='100%';
     currentPage=target;updateCounter();
-  }finally{sheet.classList.remove('turning-forward','turning-back');sheet.style.transform='';turnBusy=false;}
+  }finally{
+    sheet.style.opacity='0';sheet.style.filter='none';sheet.style.transform='';sheet.style.left='0';sheet.style.right='0';sheet.style.width='100%';sheet.style.height='100%';
+    turnBusy=false;
+  }
 }
-$('page-slider').addEventListener('input',e=>renderPage(Number(e.target.value)));$('zoom-in').addEventListener('click',()=>{zoom=Math.min(2.4,zoom+.15);$('zoom-label').textContent=`${Math.round(zoom*100)}%`;renderPage(currentPage)});$('zoom-out').addEventListener('click',()=>{zoom=Math.max(.55,zoom-.15);$('zoom-label').textContent=`${Math.round(zoom*100)}%`;renderPage(currentPage)});
 $('auto-play').addEventListener('click',()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('auto-play').textContent='▶';toast('Auto-flip paused.');}else{autoTimer=setInterval(()=>{if(currentPage>=pdfDocument.numPages){clearInterval(autoTimer);autoTimer=null;$('auto-play').textContent='▶';return;}turn(1)},2200);$('auto-play').textContent='Ⅱ';toast('Auto-flip started.');}});
 $('back-to-create').addEventListener('click',()=>{$('reader-overlay').classList.add('hidden');document.body.style.overflow='';if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('auto-play').textContent='▶';}});
 $('fullscreen-btn').addEventListener('click',()=>{const reader=$('reader-overlay');if(!document.fullscreenElement)reader.requestFullscreen?.();else document.exitFullscreen?.();});
