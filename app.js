@@ -69,7 +69,7 @@ $('checkout-continue').addEventListener('click',async()=>{
 refreshPrices();
 fetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
 
-async function openReader(file){ $('reader-overlay').classList.remove('controls-hidden'); $('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,''); $('reader-overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; await openEngineReader(file); }
+async function openReader(file){ $('reader-overlay').classList.remove('controls-hidden'); $('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,''); $('reader-overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; await openEngineReader(file); revealReaderControls(); }
 let readerControlsTimer=null;
 function revealReaderControls(){
  const overlay=$('reader-overlay');
@@ -95,12 +95,5 @@ $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
 window.addEventListener('keydown',e=>{if($('reader-overlay').classList.contains('hidden'))return;if(e.key==='ArrowRight'){readerNext();}else if(e.key==='ArrowLeft'){readerPrev();}else if(e.key==='Escape'&&!document.fullscreenElement){closeEngineReader();$('reader-overlay').classList.add('hidden');document.body.style.overflow='';}});
 
-// Engine reader controls
-$('reader-prev').addEventListener('click',readerPrev);
-$('reader-next').addEventListener('click',readerNext);
-$('zoom-in').addEventListener('click',readerZoomIn);
-$('zoom-out').addEventListener('click',readerZoomOut);
-$('reader-mode').addEventListener('click',readerToggleMode);
-$('auto-play').addEventListener('click',readerToggleAuto);
-$('fullscreen-btn').addEventListener('click',readerToggleFullscreen);
+// Reader navigation and toolbar actions are now provided by the engine's single native toolbar.
 $('back-to-create').addEventListener('click',()=>{closeEngineReader();$('reader-overlay').classList.add('hidden');document.body.style.overflow='';});
