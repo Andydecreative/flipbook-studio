@@ -70,6 +70,24 @@ refreshPrices();
 fetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
 
 async function openReader(file){ $('reader-overlay').classList.remove('controls-hidden'); $('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,''); $('reader-overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; await openEngineReader(file); }
+let readerControlsTimer=null;
+function revealReaderControls(){
+ const overlay=$('reader-overlay');
+ if(!overlay||overlay.classList.contains('hidden'))return;
+ overlay.classList.remove('controls-hidden');
+ clearTimeout(readerControlsTimer);
+ readerControlsTimer=setTimeout(()=>overlay.classList.add('controls-hidden'),2600);
+}
+function initReaderControlVisibility(){
+ const overlay=$('reader-overlay');
+ if(!overlay||overlay.dataset.idleControlsReady)return;
+ overlay.dataset.idleControlsReady='true';
+ ['pointermove','pointerdown','touchstart','keydown'].forEach(type=>overlay.addEventListener(type,revealReaderControls,{passive:type!=='keydown'}));
+ overlay.addEventListener('focusin',()=>overlay.classList.remove('controls-hidden'));
+ overlay.addEventListener('focusout',revealReaderControls);
+ overlay.addEventListener('pointerleave',()=>{clearTimeout(readerControlsTimer);readerControlsTimer=setTimeout(()=>overlay.classList.add('controls-hidden'),1800);});
+}
+initReaderControlVisibility();
 let uploadedSlug=null;
 $('embed-btn').addEventListener('click',()=>{if(!uploadedSlug){toast('Upload is still being confirmed.');return;}const embedUrl=`${window.location.origin}/?embed=${encodeURIComponent(uploadedSlug)}`;const code=`<iframe src="${embedUrl}" width="100%" height="640" style="border:0;border-radius:12px;overflow:hidden" allowfullscreen loading="lazy" title="Flipbook"></iframe>`;$('embed-code').value=code;$('embed-modal').classList.remove('hidden');});
 $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('hidden'));
