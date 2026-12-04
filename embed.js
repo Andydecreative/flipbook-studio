@@ -41,6 +41,9 @@ async function loadFlipbook() {
       return;
     }
 
+    const sharedTitle = response.headers.get('X-Flipbook-Title');
+    if (sharedTitle) titleNode.textContent = sharedTitle;
+
     const pdfBlob = await response.blob();
     if (!pdfBlob.size) {
       showError('Empty PDF', 'The hosted PDF appears to be empty.');
@@ -52,7 +55,7 @@ async function loadFlipbook() {
     const safeName = filename ? decodeURIComponent(filename) : 'flipbook.pdf';
     const pdfFile = new File([pdfBlob], safeName, { type: 'application/pdf' });
 
-    titleNode.textContent = safeName.replace(/\.pdf$/i, '');
+    if (!sharedTitle) titleNode.textContent = safeName.replace(/\.pdf$/i, '');
     messageNode.textContent = 'Preparing your flipbook…';
     await openEngineReader(pdfFile);
     addEmbedShareControl();
