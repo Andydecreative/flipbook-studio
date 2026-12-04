@@ -55,12 +55,34 @@ async function loadFlipbook() {
     titleNode.textContent = safeName.replace(/\.pdf$/i, '');
     messageNode.textContent = 'Preparing your flipbook…';
     await openEngineReader(pdfFile);
+    addEmbedShareControl();
     messageNode.textContent = '';
     startControlAutoHide();
   } catch (error) {
     console.error('Embedded flipbook error:', error);
     showError('Unable to load flipbook', 'Please check your connection and try again.');
   }
+}
+
+function addEmbedShareControl() {
+  const toolbar = document.querySelector('#engine-reader .bk-toolbar');
+  if (!toolbar || toolbar.querySelector('.studio-share-control')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'bk-btn studio-share-control';
+  button.setAttribute('aria-label', 'Share flipbook');
+  button.title = 'Share flipbook';
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>';
+  button.addEventListener('click', async () => {
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: titleNode.textContent || 'Flipbook', url: shareUrl });
+      else { await navigator.clipboard.writeText(shareUrl); messageNode.textContent = 'Flipbook link copied'; setTimeout(() => { messageNode.textContent = ''; }, 2200); }
+    } catch (error) {
+      if (error?.name !== 'AbortError') { try { await navigator.clipboard.writeText(shareUrl); messageNode.textContent = 'Flipbook link copied'; setTimeout(() => { messageNode.textContent = ''; }, 2200); } catch {} }
+    }
+  });
+  toolbar.appendChild(button);
 }
 
 let hideTimer = null;
