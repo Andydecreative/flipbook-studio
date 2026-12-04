@@ -7,18 +7,18 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   event.preventDefault();
   event.stopPropagation();
-  const slug = window.__flipbookPublicationSlug || null;
+  const publicationId = window.__flipbookPublicationId || null;
   const modal = document.getElementById('embed-modal');
   const codeField = document.getElementById('embed-code');
   const note = document.getElementById('embed-note');
   if (!modal || !codeField) return;
-  if (!slug) {
+  if (!publicationId) {
     if (note) note.textContent = 'This flipbook has not been published yet. Please upload it first.';
     modal.classList.remove('hidden');
     return;
   }
-  const embedUrl = new URL('/', window.location.origin);
-  embedUrl.searchParams.set('embed', slug);
+  const embedUrl = new URL('/embed.html', window.location.origin);
+  embedUrl.searchParams.set('id', publicationId);
   codeField.value = '<iframe src="' + embedUrl.href + '" width="100%" height="640" style="border:0;border-radius:12px;overflow:hidden" allowfullscreen loading="lazy" title="Flipbook"></iframe>';
   if (note) note.textContent = 'Copy this code and paste it into your website.';
   modal.classList.remove('hidden');
@@ -78,7 +78,7 @@ $('checkout-continue').addEventListener('click',async()=>{
       toast(payload.error||'PDF upload failed.');
       return;
     }
-    uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null; window.__flipbookPublicationSlug=uploadedSlug;
+    uploadedSlug=payload.publication?.slug||payload.slug||null; window.__flipbookPublicationSlug=uploadedSlug; window.__flipbookPublicationId=payload.publication?.id||null;
     closeCheckout();
     toast('PDF uploaded successfully. Opening your flipbook…');
     try{await openReader(selectedFile);}catch(readerError){console.error('Reader preview error',readerError);toast('PDF uploaded, but preview could not open.');}
