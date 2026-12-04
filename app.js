@@ -94,7 +94,29 @@ $('checkout-continue').addEventListener('click',async()=>{
 refreshPrices();
 fetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(data=>{const code=data?.country_code;if(code&&['IN','US','GB','CA','AU'].includes(code)){pricingRegion=code;$('pricing-country').value=code;refreshPrices();}else if(code){pricingRegion='OTHER';$('pricing-country').value='OTHER';refreshPrices();}}).catch(()=>{/* Keep fallback prices if geo lookup is unavailable. */});
 
-async function openReader(file){ $('reader-overlay').classList.remove('controls-hidden'); $('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,''); $('reader-overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; await openEngineReader(file); revealReaderControls(); }
+async function openReader(file){ $('reader-overlay').classList.remove('controls-hidden'); $('reader-title').textContent=$('book-title').value.trim()||file.name.replace(/\.pdf$/i,''); $('reader-overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; await openEngineReader(file); addReaderShareControl(() => window.__flipbookPublicationId); revealReaderControls(); }
+
+function addReaderShareControl(getPublicationId){
+ const toolbar=document.querySelector('#engine-reader .bk-toolbar');
+ if(!toolbar||toolbar.querySelector('.studio-share-control'))return;
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='bk-btn studio-share-control';
+ button.setAttribute('aria-label','Share flipbook');
+ button.title='Share flipbook';
+ button.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span class="studio-share-label">Share</span>';
+ button.addEventListener('click',async()=>{
+   const id=getPublicationId();
+   if(!id){toast('Upload your flipbook before sharing.');return;}
+   const shareUrl=new URL('/embed.html',window.location.origin);
+   shareUrl.searchParams.set('id',id);
+   try{
+     if(navigator.share) await navigator.share({title:$('reader-title').textContent||'Flipbook',url:shareUrl.href});
+     else {await navigator.clipboard.writeText(shareUrl.href);toast('Flipbook link copied.');}
+   }catch(error){if(error?.name!=='AbortError'){try{await navigator.clipboard.writeText(shareUrl.href);toast('Flipbook link copied.');}catch{toast('Could not share this link.');}}}
+ });
+ toolbar.appendChild(button);
+}
 let readerControlsTimer=null;
 function revealReaderControls(){
  const overlay=$('reader-overlay');
