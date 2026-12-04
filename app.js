@@ -1,5 +1,30 @@
 import { openEngineReader, closeEngineReader, readerNext, readerPrev, readerZoomIn, readerZoomOut, readerToggleMode, readerToggleAuto, readerToggleFullscreen } from './engine/reader-integration.js';
 
+// Register embed interaction before the rest of the app initialises. This keeps the
+// header action responsive even if an unrelated reader control fails later.
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('#embed-btn');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const slug = window.__flipbookPublicationSlug || null;
+  const modal = document.getElementById('embed-modal');
+  const codeField = document.getElementById('embed-code');
+  const note = document.getElementById('embed-note');
+  if (!modal || !codeField) return;
+  if (!slug) {
+    if (note) note.textContent = 'This flipbook has not been published yet. Please upload it first.';
+    modal.classList.remove('hidden');
+    return;
+  }
+  const embedUrl = new URL('/', window.location.origin);
+  embedUrl.searchParams.set('embed', slug);
+  codeField.value = '<iframe src="' + embedUrl.href + '" width="100%" height="640" style="border:0;border-radius:12px;overflow:hidden" allowfullscreen loading="lazy" title="Flipbook"></iframe>';
+  if (note) note.textContent = 'Copy this code and paste it into your website.';
+  modal.classList.remove('hidden');
+}, true);
+
+
 // Update this endpoint if the API's upload route changes.
 const API_BASE = 'https://flipbook-studio-api.studio-andydecreative.workers.dev';
 const UPLOAD_ENDPOINT = `${API_BASE}/api/upload`;
@@ -53,7 +78,7 @@ $('checkout-continue').addEventListener('click',async()=>{
       toast(payload.error||'PDF upload failed.');
       return;
     }
-    uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null;
+    uploadedSlug=payload.publication?.slug||payload.slug||payload.publication?.id||null; window.__flipbookPublicationSlug=uploadedSlug;
     closeCheckout();
     toast('PDF uploaded successfully. Opening your flipbook…');
     try{await openReader(selectedFile);}catch(readerError){console.error('Reader preview error',readerError);toast('PDF uploaded, but preview could not open.');}
@@ -89,7 +114,7 @@ function initReaderControlVisibility(){
 }
 initReaderControlVisibility();
 let uploadedSlug=null;
-$('embed-btn').addEventListener('click',()=>{if(!uploadedSlug){toast('Upload is still being confirmed.');return;}const embedUrl=`${window.location.origin}/?embed=${encodeURIComponent(uploadedSlug)}`;const code=`<iframe src="${embedUrl}" width="100%" height="640" style="border:0;border-radius:12px;overflow:hidden" allowfullscreen loading="lazy" title="Flipbook"></iframe>`;$('embed-code').value=code;$('embed-modal').classList.remove('hidden');});
+// Embed click is handled by the early delegated listener at the top of this module.
 $('embed-close').addEventListener('click',()=>$('.embed-modal').classList.add('hidden'));
 $('embed-modal').addEventListener('click',e=>{if(e.target===$('embed-modal'))$('embed-modal').classList.add('hidden');});
 $('copy-embed').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('embed-code').value);toast('Embed code copied.');}catch{$('embed-code').select();document.execCommand('copy');toast('Embed code copied.');}});
