@@ -244,3 +244,9 @@
  #reader-overlay #engine-reader .bk-more>summary{width:30px!important;min-width:30px!important;height:32px!important}
  #reader-overlay #engine-reader .bk-more-menu{right:-4px!important;max-width:calc(100vw - 20px)!important}
 }
+
+/* Keep the reader header action above the canvas and receive pointer input. */
+#reader-overlay .engine-reader-header{position:relative!important;z-index:1100!important;pointer-events:auto!important}
+#reader-overlay .engine-reader-header .reader-header-actions,
+#reader-overlay .engine-reader-header #embed-btn{position:relative!important;z-index:1101!important;pointer-events:auto!important}
+#embed-modal{z-index:1400!important}
