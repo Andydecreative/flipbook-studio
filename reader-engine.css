@@ -250,3 +250,19 @@
 #reader-overlay .engine-reader-header .reader-header-actions,
 #reader-overlay .engine-reader-header #embed-btn{position:relative!important;z-index:1101!important;pointer-events:auto!important}
 #embed-modal{z-index:1400!important}
+
+/* Share action in the main reader control bar */
+#reader-overlay #engine-reader .bk-toolbar .studio-share-control{
+  flex:0 0 auto!important;width:auto!important;min-width:38px!important;
+  padding:0 10px!important;gap:7px!important;
+  border-left:1px solid rgba(60,70,90,.12)!important;
+  border-radius:0 999px 999px 0!important;
+}
+#reader-overlay #engine-reader .bk-toolbar .studio-share-control svg{flex:0 0 18px!important}
+#reader-overlay #engine-reader .bk-toolbar .studio-share-label{
+  display:inline!important;font:600 12px/1 system-ui,-apple-system,sans-serif!important;white-space:nowrap!important;
+}
+@media(max-width:700px){
+ #reader-overlay #engine-reader .bk-toolbar .studio-share-control{min-width:32px!important;width:32px!important;padding:0!important;gap:0!important}
+ #reader-overlay #engine-reader .bk-toolbar .studio-share-label{display:none!important}
+}
